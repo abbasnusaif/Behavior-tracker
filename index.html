@@ -182,6 +182,10 @@ body.cmp #vRnd{gap:8px}
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .types button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14.5px}
 .types button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.late{margin-top:10px;display:flex;flex-direction:column;gap:8px}.late h2{font-size:16px;margin:0}
+.late label{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.late input{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff}
+.fb{display:flex;gap:6px;flex:none}.nok{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--org);background:#fff;color:var(--orgT);font-weight:800}
 .was{background:#FFF7DB;color:#7A5200;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700}
 .cnt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:700}
 .cnt span{padding:4px 10px;border-radius:999px}
@@ -215,6 +219,7 @@ body.cmp #vRnd{gap:8px}
       <div class="hd"><h2>اضغط على الغايب أو المتأخر</h2><button class="link" type="button" id="aAll">الكل حاضر</button></div>
       <div class="cnt" id="aCnt"></div>
       <div class="studs" id="aStuds"></div>
+      <div id="aLate"></div>
     </div>
     <button class="btn" type="button" id="aSave">حفظ الحضور</button>
     <div class="card"><div class="hd"><h2>مطلوب متابعة</h2><span class="hint" id="fCnt"></span></div><div id="fList"></div></div>
@@ -514,6 +519,11 @@ function record(b) {
   if (!sel.size) { showToast('اختر طالب أول', 'اضغط على اسم الطالب، بعدها السلوك', 'n', false); return; }
   const note = $('note').value.trim();
   const d = today(), tm = nowTime();
+  if (b.label === 'حل التحدي') {
+    if (sel.size > 1) { showToast('التحدي لطالب واحد', 'النقطة لأول واحد يحل السؤال بس', 'o', false); return; }
+    const last = allRecords().filter((r) => r.cls === c.name && r.date === d && r.beh === 'حل التحدي').sort((x, y) => ((x.time || '') < (y.time || '') ? 1 : -1))[0];
+    if (last && !confirm('آخر سؤال تحدي اليوم أخذه: ' + last.name + (last.time ? ' (' + last.time + ')' : '') + '\n\nهذا سؤال تحدي جديد؟\nموافق = تحدي جديد وينسجّل\nإلغاء = نفس التحدي وما ينسجّل')) { sel.clear(); renderLog(); showToast('ما انسجّل', 'نقطة هالتحدي أخذها ' + last.name, 'n', false); return; }
+  }
   const batch = c.students.filter((s) => sel.has(s.id || s.name)).map((s) => ({ uid: uid(), date: d, time: tm, cls: c.name, id: s.id, name: s.name, beh: b.label, type: b.type, pts: b.pts, note }));
   queue = queue.concat(batch);
   if (!save(K.queue, queue)) { showToast('ما انحفظ التسجيل', 'مساحة الجهاز ممتلئة', 'o', false); return; }
@@ -582,8 +592,8 @@ function renderLog() {
   }).join('') : `<div class="empty" style="grid-column:1/-1">${q ? 'ما فيه طالب بهذا الاسم.' : 'ما فيه طلاب في هذا الصف بعد.'}</div>`;
   $('selInfo').innerHTML = sel.size ? `${sel.size} مختار · <button class="link" type="button" id="clr">إلغاء الاختيار</button>` : (c ? c.students.length + ' طالب' : '');
   const btn = (b, i) => `<button type="button" class="bh ${b.type === 'سلبي' ? 'n' : 'p'}" data-i="${i}"><span>${esc(b.label)}</span><small>${sgn(b.pts)}</small></button>`;
-  $('pos').innerHTML = data.behaviors.map((b, i) => (b.type !== 'سلبي' && !RL.has(b.label) ? btn(b, i) : '')).join('');
-  $('neg').innerHTML = data.behaviors.map((b, i) => (b.type === 'سلبي' && !RL.has(b.label) ? btn(b, i) : '')).join('');
+  $('pos').innerHTML = data.behaviors.map((b, i) => (b.type !== 'سلبي' && !AUTO.has(b.label) ? btn(b, i) : '')).join('');
+  $('neg').innerHTML = data.behaviors.map((b, i) => (b.type === 'سلبي' && !AUTO.has(b.label) ? btn(b, i) : '')).join('');
   renderRBtn();
 }
 $('studs').addEventListener('click', (e) => {
@@ -598,6 +608,8 @@ $('pos').addEventListener('click', onBeh); $('neg').addEventListener('click', on
 /* ---------- جولة التدريب ---------- */
 const R = { on: 'سلّم التدريب في الوقت', late: 'سلّم التدريب خارج الوقت', solved: 'حل التدريب ولم يسلّمه', not: 'لم يحل التدريب' };
 const RL = new Set(Object.values(R));
+const NC = 'ما كمّل نشاط الغياب';
+const AUTO = new Set([...RL, NC]);
 const RPTS = { [R.on]: ['إيجابي', 1], [R.late]: ['إيجابي', 0], [R.solved]: ['إيجابي', 0], [R.not]: ['سلبي', -1] };
 let rnd = load('bt.rnd', null), rDur = +(load('bt.rdur', 180)) || 180, rGrace = +(load('bt.rgr', 60)), rTick = 0, rBeeped = {};
 const rSave = () => save('bt.rnd', rnd);
@@ -826,7 +838,7 @@ function finishRounds() {
   if (ts && exs.length && ts.rows.some((r) => r.status === 'غائب')) {
     const add = 'حل ' + (exs.length > 1 ? 'التمارين ' : 'التمرين ') + exs.join('، ');
     const req = ts.req ? (ts.req.includes(add) ? ts.req : ts.req + ' + ' + add) : add;
-    const rows = ts.rows.map((r) => { const o = Object.assign({}, r); delete o.pending; o.req = req; if (o.status === 'غائب' && o.follow !== 'تم') o.follow = 'لم يكمل'; return o; });
+    const rows = ts.rows.map((r) => { const o = Object.assign({}, r); delete o.pending; o.req = req; if (o.status === 'غائب' && o.follow !== 'تم' && o.follow !== 'ما كمّل') o.follow = 'لم يكمل'; return o; });
     aq = aq.filter((x) => x.key !== ts.key).concat([{ key: ts.key, rows }]); save(K.aq, aq);
   }
   const n = rnd.rounds.length;
@@ -838,22 +850,22 @@ function finishRounds() {
 /* ---------- الحضور ---------- */
 const ST = ['حاضر', 'غائب', 'متأخر'], STC = { 'حاضر': 's-p', 'غائب': 's-a', 'متأخر': 's-l' };
 const REQ0 = { 'اختبار': 'تعويض الاختبار', 'مهمة': 'تسليم المهمة', 'حصة عادية': '' };
-let att = { date: today(), period: '1', type: 'حصة عادية', title: '', req: '', st: {}, prev: {} };
+let att = { date: today(), period: '1', type: 'حصة عادية', title: '', req: '', st: {}, prev: {}, note: {} };
 const sKey = () => att.date + '|' + ui.cls + '|' + att.period;
 const stuKey = (c, s) => s.id || (c + '|' + s.name);
 function allAttendance() {
   const keys = new Set(aq.map((x) => x.key));
-  const done = new Set(dq.map((x) => x.uid));
+  const done = Object.fromEntries(dq.map((x) => [x.uid, x.v || 'تم']));
   const rows = data.attendance.filter((r) => !keys.has(r.key)).concat(...aq.map((x) => x.rows.map((r) => Object.assign({ pending: true }, r))));
-  return rows.map((r) => (done.has(r.uid) ? Object.assign({}, r, { follow: 'تم' }) : r));
+  return rows.map((r) => (done[r.uid] ? Object.assign({}, r, { follow: done[r.uid] }) : r));
 }
 function loadSession() {
   const k = sKey(), rows = allAttendance().filter((r) => r.key === k);
-  att.st = {}; att.prev = {};
+  att.st = {}; att.prev = {}; att.note = {};
   if (rows.length) {
     const r0 = rows[0];
     att.type = r0.type || 'حصة عادية'; att.title = r0.title || ''; att.req = r0.req || '';
-    rows.forEach((r) => { const key = r.id || (r.cls + '|' + r.name); att.st[key] = r.status; att.prev[key] = r; });
+    rows.forEach((r) => { const key = r.id || (r.cls + '|' + r.name); att.st[key] = r.status; att.prev[key] = r; if (r.note) att.note[key] = r.note; });
   }
   renderAtt();
 }
@@ -873,10 +885,12 @@ function renderAtt() {
     const k = stuKey(c.name, s), st = att.st[k] || 'حاضر'; n[st]++;
     return `<button type="button" class="st ast ${STC[st]}" data-k="${esc(k)}" aria-label="${esc(s.name)}: ${st}"><b>${i + 1}</b><span>${esc(s.name)}</span><em>${st}</em></button>`;
   }).join('');
+  const lates = c.students.map((s, i) => ({ s, i, k: stuKey(c.name, s) })).filter((x) => att.st[x.k] === 'متأخر');
+  $('aLate').innerHTML = lates.length ? `<div class="card late"><h2>سبب التأخير (اختياري)</h2><div class="hint">ملاحظة بس وما تنقص شي. التأخير بدون عذر سجّله من «تسجيل».</div>${lates.map((x) => `<label><b>${x.i + 1}. ${esc(x.s.name)}</b><input type="text" maxlength="200" data-lk="${esc(x.k)}" value="${esc(att.note[x.k] || '')}" placeholder="مثل: كان مع المشرف"></label>`).join('')}</div>` : '';
   $('aCnt').innerHTML = `<span class="c-p">${n['حاضر']} حاضر</span><span class="c-a">${n['غائب']} غائب</span><span class="c-l">${n['متأخر']} متأخر</span>`;
   const fol = all.filter((r) => r.cls === ui.cls && r.follow === 'لم يكمل').sort((a, b) => (a.date < b.date ? 1 : -1));
   $('fCnt').textContent = fol.length ? cnt(fol.length, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') : '';
-  $('fList').innerHTML = fol.length ? fol.map((r) => `<div class="fol"><div class="w"><b>${esc(r.name)} <span class="tag ${r.type !== 'حصة عادية' ? 't' : ''}">${esc(r.type)}</span></b><span>${esc(dmy(r.date))} · ${esc(r.title || 'بدون عنوان')}${r.req ? ' · المطلوب: ' + esc(r.req) : ''}</span></div><button class="ok" type="button" data-u="${esc(r.uid)}">تم ✓</button></div>`).join('') : '<div class="hint">ما فيه أحد عليه متابعة في هذا الصف 👍</div>';
+  $('fList').innerHTML = fol.length ? fol.map((r) => `<div class="fol"><div class="w"><b>${esc(r.name)} <span class="tag ${r.type !== 'حصة عادية' ? 't' : ''}">${esc(r.type)}</span></b><span>${esc(dmy(r.date))} · ${esc(r.title || 'بدون عنوان')}${r.req ? ' · المطلوب: ' + esc(r.req) : ''}</span></div><div class="fb"><button class="ok" type="button" data-u="${esc(r.uid)}">تم ✓</button><button class="nok" type="button" data-u="${esc(r.uid)}">ما كمّل ✗</button></div></div>`).join('') : '<div class="hint">ما فيه أحد عليه متابعة في هذا الصف 👍</div>';
 }
 $('aStuds').addEventListener('click', (e) => {
   const b = e.target.closest('.st'); if (!b) return;
@@ -884,6 +898,7 @@ $('aStuds').addEventListener('click', (e) => {
   att.st[k] = ST[(ST.indexOf(cur) + 1) % ST.length]; renderAtt();
 });
 $('aAll').addEventListener('click', () => { att.st = {}; renderAtt(); });
+$('aLate').addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.lk; if (k) att.note[k] = e.target.value; });
 $('aType').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const wasDefault = !att.req || att.req === REQ0[att.type];
@@ -901,8 +916,8 @@ $('aSave').addEventListener('click', () => {
   const rows = c.students.map((s) => {
     const k = stuKey(c.name, s), st = att.st[k] || 'حاضر', prev = att.prev[k];
     const needs = st === 'غائب' && (att.type !== 'حصة عادية' || req);
-    const follow = !needs ? '' : prev && prev.follow === 'تم' ? 'تم' : 'لم يكمل';
-    return { date: att.date, cls: c.name, period: +att.period, type: att.type, title, req, id: s.id, name: s.name, status: st, follow, uid: (prev && prev.uid) || uid(), key };
+    const follow = !needs ? '' : prev && (prev.follow === 'تم' || prev.follow === 'ما كمّل') ? prev.follow : 'لم يكمل';
+    return { date: att.date, cls: c.name, period: +att.period, type: att.type, title, req, id: s.id, name: s.name, status: st, follow, uid: (prev && prev.uid) || uid(), key, note: st === 'متأخر' ? (att.note[k] || '').trim() : '' };
   });
   aq = aq.filter((x) => x.key !== key).concat([{ key, rows }]);
   if (!save(K.aq, aq)) { showToast('ما انحفظ الحضور', 'مساحة الجهاز ممتلئة', 'o', false); return; }
@@ -916,13 +931,24 @@ function markDone(u) {
   showToast('تم ✓', 'انشال من قائمة المتابعة', 'g', false);
   renderAll(); sync();
 }
-$('fList').addEventListener('click', (e) => { const b = e.target.closest('.ok'); if (b) markDone(b.dataset.u); });
+function markNot(u) {
+  if (!u || dq.some((x) => x.uid === u)) return;
+  const r = allAttendance().find((x) => x.uid === u); if (!r) return;
+  if (!confirm(r.name + ' ما كمّل «' + (r.title || 'النشاط') + '»؟\nبينسجّل عليه −1 في الأداء الأكاديمي.')) return;
+  const b = behMap()[NC];
+  queue = queue.concat([{ uid: uid(), date: today(), time: nowTime(), cls: r.cls, id: r.id, name: r.name, beh: NC, type: (b && b.type) || 'سلبي', pts: b ? b.pts : -1, note: [r.title, r.req ? 'المطلوب: ' + r.req : '', 'غياب ' + dmy(r.date)].filter(Boolean).join(' · ') }]);
+  dq = dq.concat([{ uid: u, v: 'ما كمّل' }]); save(K.queue, queue); save(K.dq, dq);
+  showToast(r.name + ': ما كمّل', '−1 في الأداء الأكاديمي · انشال من القائمة', 'o', false);
+  renderAll(); sync();
+}
+$('fList').addEventListener('click', (e) => { const b = e.target.closest('.ok,.nok'); if (!b) return; if (b.classList.contains('nok')) markNot(b.dataset.u); else markDone(b.dataset.u); });
 
 /* ---------- الملاحظة المنظمة ---------- */
 const DOMS = ['سلوك الطالب', 'الأداء الأكاديمي'];
 const LV = { 4: 'ممتاز', 3: 'جيد', 2: 'مقبول', 1: 'ضعيف' };
 let oView = '1';
 const waqfat = () => oq.waqfat || (data.obs && data.obs.waqfat) || [{ from: '', to: '' }, { from: '', to: '' }];
+const ABS_ALERT = 0.25; // إنذار إذا الغياب 25% أو أكثر من حصص الوقفة
 const scoreOf = (net) => (net >= 4 ? 4 : net >= 0 ? 3 : net >= -3 ? 2 : 1);
 function overrideMap() {
   const m = {};
@@ -936,14 +962,18 @@ function obsFor(c, w) {
   if (!wq.from || !wq.to) return null;
   const bm = behMap(), ov = overrideMap();
   const rs = allRecords().filter((r) => r.cls === c.name && r.date >= wq.from && r.date <= wq.to);
+  const ar = allAttendance().filter((r) => r.cls === c.name && r.date >= wq.from && r.date <= wq.to);
+  const sess = new Set(ar.map((r) => r.key)).size;
   return c.students.map((s, i) => {
     const k = stuKey(c.name, s);
     const mine = rs.filter((r) => keyOf(r) === k);
+    const ab = ar.filter((r) => r.status === 'غائب' && (r.id || (r.cls + '|' + r.name)) === k).length;
+    const abAlert = sess > 0 && ab / sess >= ABS_ALERT;
     const doms = DOMS.map((d) => {
       const all = mine.filter((r) => domOf(r, bm) === d);
       const rr = all.filter((r) => RL.has(r.beh)), list = all.filter((r) => !RL.has(r.beh));
       const net = list.reduce((t, r) => t + (Number(r.pts) || 0), 0);
-      let auto = scoreOf(net), rate = null;
+      let auto = d === 'سلوك الطالب' ? (net >= 0 ? 4 : net >= -2 ? 3 : net >= -5 ? 2 : 1) : scoreOf(net), rate = null;
       if (d === 'الأداء الأكاديمي' && rr.length) {
         rate = Math.round((rr.filter((r) => r.beh === R.on).length / rr.length) * 100);
         auto = rate >= 85 ? 4 : rate >= 60 ? 3 : rate >= 35 ? 2 : 1;
@@ -953,7 +983,7 @@ function obsFor(c, w) {
       const val = ov[okey] || auto;
       return { d, net, rate, rounds: rr.length, n: all.length, auto, val, over: !!ov[okey], okey };
     });
-    return { s, no: i + 1, k, n: mine.length, doms };
+    return { s, no: i + 1, k, n: mine.length, doms, ab, sess, abAlert };
   });
 }
 function renderObs() {
@@ -966,7 +996,7 @@ function renderObs() {
   if (oView === 't') return renderObsTable(c);
   const w = +oView, rows = obsFor(c, w);
   if (!rows) { $('oBody').innerHTML = `<div class="empty"><b>حدّد تواريخ وقفة ${w}</b>من فوق، عشان أحسب التقدير من التسجيلات اللي بين التاريخين.</div>`; return; }
-  $('oBody').innerHTML = rows.map((r) => `<div class="orow"><b>${r.no}</b><div class="nm">${esc(r.s.name)}<small>${r.n ? cnt(r.n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل') + ' في الوقفة' : ''}${r.n < 2 ? ' <span class="warn">⚠ تسجيلات قليلة: راجع التقدير</span>' : ''}</small></div>
+  $('oBody').innerHTML = rows.map((r) => `<div class="orow"><b>${r.no}</b><div class="nm">${esc(r.s.name)}<small>${r.n ? cnt(r.n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل') + ' في الوقفة' : ''}${r.sess ? ` · <span class="${r.abAlert ? 'warn' : ''}">${r.abAlert ? '⚠️ غياب متكرر: ' : ''}غاب ${r.ab} من ${r.sess} ${r.sess >= 3 && r.sess <= 10 ? 'حصص' : 'حصة'}</span>` : ''}${r.doms[1].rate !== null && r.doms[1].rounds < 3 ? ' <span class="warn">جولات قليلة</span>' : ''}</small></div>
     <div class="doms">${r.doms.map((d) => `<label class="dm s${d.val}${d.over ? ' ov' : ''}"><span>${d.d}<em style="font-style:normal">${d.rate !== null ? `تسليم ${d.rate}% · ` : ''}صافي <bdi dir="ltr">${d.net > 0 ? '+' + d.net : d.net < 0 ? '−' + Math.abs(d.net) : 0}</bdi></em></span>
       <select data-ok="${esc(d.okey)}" data-k="${esc(r.k)}" data-d="${d.d}" data-w="${w}" aria-label="${esc(r.s.name)}: ${d.d}">
         <option value=""${d.over ? '' : ' selected'}>مقترح: ${LV[d.auto]} (${d.auto})</option>
@@ -983,7 +1013,7 @@ function renderObsTable(c) {
     return { s, i, v, tot };
   });
   $('oBody').innerHTML = `<div class="oscroll"><table class="otab"><thead><tr><th rowspan="2">م</th><th rowspan="2">اسم الطالب</th><th colspan="2">وقفة 1</th><th colspan="2">وقفة 2</th><th rowspan="2">المجموع<br>من 16</th></tr><tr><th>سلوك الطالب</th><th>الأداء الأكاديمي</th><th>سلوك الطالب</th><th>الأداء الأكاديمي</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr><td>${r.i + 1}</td><td class="n">${esc(r.s.name)}</td>${r.v.map((x) => (x ? `<td class="${x.over ? 'o' : ''}">${x.val}</td>` : '<td>—</td>')).join('')}<td><b>${r.tot}</b></td></tr>`).join('')}</tbody></table></div>
+    <tbody>${rows.map((r) => `<tr><td>${r.i + 1}</td><td class="n">${esc(r.s.name)}${[a && a[r.i], b && b[r.i]].some((x) => x && x.abAlert) ? ' <span title="غياب متكرر">⚠️</span>' : ''}</td>${r.v.map((x) => (x ? `<td class="${x.over ? 'o' : ''}">${x.val}</td>` : '<td>—</td>')).join('')}<td><b>${r.tot}</b></td></tr>`).join('')}</tbody></table></div>
     <div class="hint">الخانات الصفراء عدّلتها أنت. والدرجة المستحقة من 15 يحسبها نظام الوزارة من المجموع.</div>
     <div class="pick" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" type="button" id="cpN">نسخ الدرجات بس</button><button class="btn g" type="button" id="cpA">نسخ مع الأسماء</button></div>`;
   const tsv = (withNames) => rows.map((r) => (withNames ? [r.i + 1, r.s.name] : []).concat(r.v.map((x) => (x ? x.val : ''))).join('\t')).join('\n');
@@ -1052,14 +1082,15 @@ function renderReport() {
 function renderAttReport(c, s) {
   const k = stuKey(c.name, s);
   const rows = allAttendance().filter((r) => (r.id || (r.cls + '|' + r.name)) === k).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const n = rows.length, ab = rows.filter((r) => r.status === 'غائب'), la = rows.filter((r) => r.status === 'متأخر').length;
+  const n = rows.length, ab = rows.filter((r) => r.status === 'غائب'), laR = rows.filter((r) => r.status === 'متأخر'), la = laR.length;
   const pct = n ? Math.round(((n - ab.length) / n) * 100) : null;
   const box = document.createElement('div');
   box.className = 'card';
   box.innerHTML = `<div class="hd"><h2>الحضور</h2><span class="hint">${n ? cnt(n, 'حصة واحدة', 'حصتين', 'حصص', 'حصة') + ' مسجّلة' : ''}</span></div>
     ${n ? `<div class="mets"><div class="met"><b style="color:var(--grn)">${pct}%</b><span>نسبة الحضور</span></div><div class="met"><b style="color:var(--org)">${ab.length}</b><span>غياب</span></div><div class="met"><b style="color:#9A6B00">${la}</b><span>تأخير</span></div></div>
     <h2 style="margin-top:6px">حصص فاتته</h2>
-    ${ab.length ? ab.map((r) => `<div class="fol"><div class="w"><b>${esc(r.title || 'بدون عنوان')} <span class="tag ${r.type !== 'حصة عادية' ? 't' : ''}">${esc(r.type)}</span></b><span>${esc(dmy(r.date))}${r.req ? ' · المطلوب: ' + esc(r.req) : ''}</span></div>${r.follow === 'لم يكمل' ? `<button class="ok noprint" type="button" data-u="${esc(r.uid)}">تم ✓</button><span class="wait" style="display:none" data-print>لم يكمل</span>` : r.follow === 'تم' ? '<span class="tag" style="background:var(--grnB);color:var(--grnT)">أكمل ✓</span>' : ''}</div>`).join('') : '<div class="hint">ما غاب عن أي حصة 👍</div>'}` : '<div class="hint">ما فيه حضور مسجّل لهذا الطالب بعد.</div>'}`;
+    ${ab.length ? ab.map((r) => `<div class="fol"><div class="w"><b>${esc(r.title || 'بدون عنوان')} <span class="tag ${r.type !== 'حصة عادية' ? 't' : ''}">${esc(r.type)}</span></b><span>${esc(dmy(r.date))}${r.req ? ' · المطلوب: ' + esc(r.req) : ''}</span></div>${r.follow === 'لم يكمل' ? `<button class="ok noprint" type="button" data-u="${esc(r.uid)}">تم ✓</button><span class="wait" style="display:none" data-print>لم يكمل</span>` : r.follow === 'تم' ? '<span class="tag" style="background:var(--grnB);color:var(--grnT)">أكمل ✓</span>' : r.follow === 'ما كمّل' ? '<span class="tag" style="background:var(--orgB,#FDE8DF);color:var(--orgT)">ما كمّل ✗</span>' : ''}</div>`).join('') : '<div class="hint">ما غاب عن أي حصة 👍</div>'}
+    ${laR.length ? '<h2 style="margin-top:6px">التأخير</h2>' + laR.map((r) => `<div class="fol"><div class="w"><b>${esc(dmy(r.date))} · ${esc(r.title || 'بدون عنوان')}</b><span>${esc(r.note || 'بدون سبب مكتوب')}</span></div></div>`).join('') : ''}` : '<div class="hint">ما فيه حضور مسجّل لهذا الطالب بعد.</div>'}`;
   const host = $('rBody').querySelector('.rcols > .rp:last-child');
   if (host) host.prepend(box);
 }
