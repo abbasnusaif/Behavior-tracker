@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17306B">
+<meta name="theme-color" content="#0077A8">
 <title>متابع السلوك</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -17,7 +17,7 @@
    PICTURE: student tiles and behaviour buttons are the picture; the report is cards + a line of progress
    COLOUR: navy #17306B, yellow #F4B400, green #0F7B5F, orange #C2510C on cool white
    TYPE: Tajawal */
-:root{--ink:#14213D;--navy:#17306B;--soft:#5A6785;--bg:#F6F8FB;--card:#FFFFFF;--line:#E1E7F0;--pale:#EEF2F7;--yel:#F4B400;--grn:#0F7B5F;--org:#C2510C;--z:1;--tile:80px;--tileH:70px;--bcols:3;--radius:16px;
+:root{--ink:#0B2A3C;--navy:#0077A8;--soft:#566B78;--bg:#F5F8FA;--card:#FFFFFF;--line:#D9E3EA;--pale:#EAF2F7;--yel:#E8A600;--grn:#1E8A4C;--org:#D2512A;--z:1;--tile:80px;--tileH:70px;--bcols:3;--radius:16px;
   --grnT:color-mix(in srgb,var(--grn) 78%,#000);--grnB:color-mix(in srgb,var(--grn) 10%,#fff);--grnL:color-mix(in srgb,var(--grn) 28%,#fff);
   --orgT:color-mix(in srgb,var(--org) 80%,#000);--orgB:color-mix(in srgb,var(--org) 9%,#fff);--orgL:color-mix(in srgb,var(--org) 26%,#fff);
   --navyL:color-mix(in srgb,var(--navy) 25%,#fff)}
@@ -83,6 +83,32 @@ h2{margin:0;font-size:16px;font-weight:700}
 @media(min-width:900px){#aStuds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:16px}
 .behs{display:grid;grid-template-columns:repeat(var(--bcols),minmax(0,1fr));gap:8px}
+.bg{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.bg h3{margin:0;font-size:13px;font-weight:800;color:var(--navy)}
+.srow{display:flex;gap:8px;align-items:center}.srow .search{flex:1}
+.vt{display:flex;background:var(--pale);border-radius:12px;padding:3px;flex:none}
+.vt button{min-height:38px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:700;color:var(--soft);padding:0 10px}
+.vt button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,42,60,.12)}
+.studs.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile),1fr));gap:8px}
+.st.tl{position:relative;flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;min-height:var(--tileH);text-align:center;border-width:1.5px}
+.st.tl b{width:auto;height:auto;background:none;border-radius:0;font-size:20px;line-height:1;color:var(--ink)}
+.st.tl span{flex:none;font-size:11.5px;font-weight:500;line-height:1.25;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.st.tl i{position:absolute;top:-7px;inset-inline-start:-5px;font-size:11px;padding:1px 6px}
+.st.tl.p{background:var(--grnB);border-color:var(--grn)}.st.tl.p i{background:var(--grn);color:#fff}
+.st.tl.n{background:var(--orgB);border-color:var(--org)}.st.tl.n i{background:var(--org);color:#fff}
+.st.tl.a{background:transparent;border:1.5px dashed #9AA8B2}.st.tl.a b,.st.tl.a span{color:#5E6B74}
+.st.tl[aria-pressed=true]{background:#FFF3D1;border:2px solid var(--yel);color:var(--ink);box-shadow:none}.st.tl[aria-pressed=true] b{background:none;color:var(--ink)}.st.tl[aria-pressed=true] span{color:#6B4C00}
+.glg{display:none;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--soft)}.studs.grid+.glg{display:flex}
+.glg span{display:flex;align-items:center;gap:5px}.glg i{width:11px;height:11px;border-radius:3px}
+.glg .lp{background:var(--grn)}.glg .ln{background:var(--org)}.glg .la{border:1.5px dashed #9AA8B2}.glg .ls{background:var(--yel)}
+.shd .grab{display:none}.shx{display:none;border:0;background:var(--pale);color:var(--navy);font-weight:800;border-radius:10px;min-height:36px;padding:0 12px}
+@media(max-width:899px){
+ .sheet{position:fixed;inset-inline:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:6;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(11,42,60,.16);padding:8px 16px 14px;max-height:64vh;overflow:auto;transform:translateY(120%);transition:transform .22s ease;visibility:hidden}
+ body.selOn .sheet{transform:none;visibility:visible}
+ body.selOn main:has(#vLog:not([hidden])){padding-bottom:calc(64vh + 80px)}
+ .shd{position:sticky;top:-8px;background:#fff;padding:6px 0 4px;z-index:1;display:flex;flex-direction:column;gap:6px}
+ .shd .grab{display:block;align-self:center;width:44px;height:5px;border-radius:999px;background:var(--line)}
+ .shx{display:inline-block}#shHint{display:none}
+}
 .bh{min-height:calc(var(--tileH) - 12px);border-radius:calc(var(--radius) - 2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:1.5px solid}
 .bh span{font-size:13.5px;font-weight:700;line-height:1.2;text-align:center}
 .bh small{font-size:12px;font-weight:800}
@@ -100,14 +126,16 @@ h2{margin:0;font-size:16px;font-weight:700}
     <button class="btn y rbtn" type="button" id="rOpen"></button>
     <div class="sec">
       <div class="hd"><h2>١ · اختر الطالب</h2><span class="hint" id="selInfo"></span></div>
-      <input class="search" id="q" type="search" placeholder="ابحث باسم الطالب" aria-label="ابحث باسم الطالب">
+      <div class="srow"><input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم">
+        <div class="vt" id="vt" role="group" aria-label="طريقة العرض"><button type="button" data-sv="grid">مربعات</button><button type="button" data-sv="list">قائمة</button></div></div>
       <div class="studs" id="studs"></div>
+      <div class="glg" id="glg"><span><i class="lp"></i>إيجابي اليوم</span><span><i class="ln"></i>سلبي اليوم</span><span><i class="la"></i>غائب</span><span><i class="ls"></i>محدد</span></div>
     </div>
-    <div class="sec">
-      <div class="hd"><h2>٢ · اضغط السلوك</h2><span class="hint">تقدر تختار أكثر من طالب</span></div>
+    <div class="sec sheet" id="bSheet" aria-label="السلوكيات">
+      <div class="shd"><span class="grab" aria-hidden="true"></span><div class="hd"><h2 id="shWho">٢ · اضغط السلوك</h2><button class="shx" type="button" id="shX" aria-label="إلغاء الاختيار">إلغاء</button></div></div>
+      <div class="hint" id="shHint">اختر طالب أو أكثر، وبعدها اضغط السلوك</div>
       <input class="note" id="note" type="text" maxlength="200" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
-      <div class="behs" id="pos"></div>
-      <div class="behs" id="neg"></div>
+      <div id="bGroups"></div>
     </div>
   </section>
 
@@ -185,7 +213,11 @@ body.cmp #vRnd{gap:8px}
 .late{margin-top:10px;display:flex;flex-direction:column;gap:8px}.late h2{font-size:16px;margin:0}
 .late label{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
 .late input{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff}
-.fb{display:flex;gap:6px;flex:none}.nok{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--org);background:#fff;color:var(--orgT);font-weight:800}
+.fb{display:flex;gap:6px;flex:none}
+.tday{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tc{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.tc small{color:var(--soft);font-weight:500}
+.tc.now{background:var(--navy);border-color:var(--navy);color:#fff}.tc.now small{color:#D6ECF6}
+.miss{border:1.5px solid var(--org)}.miss h2{color:var(--orgT)}.miss .fol{flex-wrap:wrap}.miss .w{flex:1 1 100%}.miss .fb{width:100%}.miss .fb button{flex:1}
+.nav button.dot{position:relative}.nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--org);border:2px solid #fff}.nok{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--org);background:#fff;color:var(--orgT);font-weight:800}
 .was{background:#FFF7DB;color:#7A5200;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700}
 .cnt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:700}
 .cnt span{padding:4px 10px;border-radius:999px}
@@ -203,6 +235,7 @@ body.cmp #vRnd{gap:8px}
 .tag.t{background:#E9E2F7;color:#4B2C83}
 </style>
   <section id="vAtt" class="att" hidden aria-label="الحضور">
+    <div id="aMiss" class="sec"></div>
     <div class="card">
       <div class="frm">
         <label>التاريخ<input id="aDate" type="date"></label>
@@ -233,6 +266,23 @@ body.cmp #vRnd{gap:8px}
 .oseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .oseg button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14.5px}
 .oseg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.opv{align-self:flex-start;margin-bottom:4px}
+.pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pstat div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.pstat b{font-size:24px;font-weight:800;line-height:1.2}.pstat b.c4{color:var(--navy)}.pstat b.c1{color:var(--orgT)}.pstat span{font-size:12px;color:var(--soft)}
+.pf{display:flex;flex-wrap:wrap;gap:6px}
+.pf button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;padding:0 14px}
+.pf button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pt{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:start;min-height:64px}
+.pt.need{border-color:var(--org)}
+.pn{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp{display:flex;gap:4px}.pp i{flex:1;text-align:center;font-style:normal;font-size:11.5px;font-weight:800;border-radius:7px;padding:3px 0}
+.pt small{font-size:11.5px;color:var(--orgT);font-weight:700}
+.q4{background:var(--navy);color:#fff}.q3{background:#A9D3E8;color:#063B55}.q2{background:#F6B79F;color:#5A1C07}.q1{background:var(--org);color:#fff}
+.plg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--soft);align-items:center}.plg span{display:flex;align-items:center;gap:4px}.plg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.pcopy{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}.pcopy div{flex:1;display:flex;flex-direction:column}.pcopy span{font-size:12px;color:var(--soft)}
+.orow.flash{box-shadow:0 0 0 3px var(--yel)}
 .orow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px 12px;align-items:center}
 .orow>b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--pale);color:var(--navy)}
 .orow .nm{font-size:15.5px;font-weight:600;line-height:1.35}
@@ -263,7 +313,7 @@ body.cmp #vRnd{gap:8px}
       <button class="btn g" type="button" id="wSave">حفظ التواريخ</button>
     </div>
     <div class="oseg" id="oSeg" role="group" aria-label="العرض"><button type="button" data-o="1">وقفة 1</button><button type="button" data-o="2">وقفة 2</button><button type="button" data-o="t">جدول الوزارة</button></div>
-    <div class="legend2" id="oLeg"><span><b>سلوك الطالب:</b> من صافي النقاط: +4 وأكثر ممتاز · 0 إلى +3 جيد · −1 إلى −3 مقبول · −4 وأقل ضعيف.</span><span><b>الأداء الأكاديمي:</b> من نسبة التسليم في الوقت: 85% ممتاز · 60% جيد · 35% مقبول · أقل ضعيف، وباقي السلوكيات الأكاديمية ترفع أو تنزّل درجة. بدون جولات يُحسب من النقاط.</span><span>تقدر تغيّر أي تقدير، والمعدّل يتلوّن بإطار أصفر.</span></div>
+    <div class="legend2" id="oLeg"><span><b>سلوك الطالب:</b> يبدأ من 4. ولا سلبي ← 4، وسالب 1 أو 2 ← 3، وسالب 3 إلى 5 ← 2، وسالب 6 أو أكثر ← 1. والإيجابي يعوّض.</span><span><b>الأداء الأكاديمي:</b> في النظام المبسّط مثل السلوك يبدأ من 4. وفي النظام الكامل من نسبة التسليم في الجولات: 85% فأكثر ← 4، و60% ← 3، و35% ← 2، وأقل ← 1.</span><span>تقدر تغيّر أي تقدير، والمعدّل يتلوّن بإطار أصفر.</span></div>
     <div id="oBody" class="sec"></div>
   </section>
 
@@ -437,14 +487,17 @@ let data = load(K.data, { classes: [], behaviors: [], records: [], thresholds: {
 let queue = load(K.queue, []);
 let aq = load(K.aq, []), dq = load(K.dq, []);
 let oq = load(K.oq, { waqfat: null, overrides: {} });
+let sq = load('bt.sq', []); // حصص «ما صارت» تنتظر الإرسال
 const oqCount = () => (oq.waqfat ? 1 : 0) + Object.keys(oq.overrides).length;
 if (!data.attendance) data.attendance = [];
-const pending = () => queue.length + aq.length + dq.length + oqCount();
+const pending = () => queue.length + aq.length + dq.length + oqCount() + sq.length;
 let ui = Object.assign({ view: 'vLog', cls: '', rCls: '', rStu: '' }, load(K.ui, {}));
 let sel = new Set(), lastBatch = [], syncing = false, syncErr = '', toastTimer = 0;
 
 const fmtToday = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long' });
 $('today').textContent = fmtToday.format(new Date());
+setInterval(autoPick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoPick(); });
 
 /* ---------- البيانات ---------- */
 const classByName = (n) => data.classes.find((c) => c.name === n);
@@ -476,8 +529,9 @@ async function fetchData() {
   const res = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token), { signal: timeout(20000) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.error || 'ما قدرت أقرأ البيانات.');
-  data = { classes: j.classes || [], behaviors: j.behaviors || [], records: j.records || [], attendance: j.attendance || [], obs: j.obs || { waqfat: null, overrides: [] }, thresholds: j.thresholds || { good: 3, bad: 0 }, at: j.at || new Date().toISOString() };
+  data = { classes: j.classes || [], behaviors: j.behaviors || [], records: j.records || [], attendance: j.attendance || [], obs: j.obs || { waqfat: null, overrides: [] }, schedule: j.schedule || null, thresholds: j.thresholds || { good: 3, bad: 0 }, at: j.at || new Date().toISOString() };
   save(K.data, data);
+  setTimeout(autoPick, 0);
 }
 async function sync(force) {
   if (syncing || !cfg.url || !cfg.token) return;
@@ -487,7 +541,8 @@ async function sync(force) {
     if (pending()) {
       const batch = queue.slice(0, 200), sess = aq.slice(0, 20), dn = dq.slice(0, 300);
       const ob = oqCount() ? { waqfat: oq.waqfat, overrides: Object.values(oq.overrides) } : null;
-      const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ token: cfg.token, records: batch, attendance: sess, done: dn, obs: ob }), signal: timeout(25000) });
+      const sk = sq.slice(0, 100);
+      const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ token: cfg.token, records: batch, attendance: sess, done: dn, obs: ob, skips: sk }), signal: timeout(25000) });
       const j = await res.json();
       if (!j.ok) throw new Error(j.error || 'ما انرسلت التسجيلات.');
       const acc = new Set(j.accepted || []), ks = new Set(j.sessions || []), ds = new Set(j.done || []);
@@ -495,8 +550,9 @@ async function sync(force) {
       aq = aq.filter((x) => !ks.has(x.key));
       dq = dq.filter((x) => !ds.has(x.uid));
       if (ob && j.obs && j.obs.ok) { oq = { waqfat: null, overrides: {} }; save(K.oq, oq); }
+      if (sk.length && j.skips) { const sent = new Set(sk); sq = sq.filter((x) => !sent.has(x)); save('bt.sq', sq); }
       save(K.queue, queue); save(K.aq, aq); save(K.dq, dq);
-      if (!acc.size && !ks.size && !ds.size && !(ob && j.obs) && pending()) throw new Error('الملف ما استقبل الحضور. حدّث كود Apps Script وانشره نسخة جديدة.');
+      if (!acc.size && !ks.size && !ds.size && !(ob && j.obs) && !(sk.length && j.skips) && pending()) throw new Error('الملف ما استقبل الحضور. حدّث كود Apps Script وانشره نسخة جديدة.');
     }
     await fetchData();
     syncErr = '';
@@ -573,27 +629,42 @@ function renderClasses() {
 $('classes').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   ui.cls = b.dataset.c; sel.clear(); save(K.ui, ui); renderClasses();
-  if (ui.view === 'vAtt') loadSession(); else if (ui.view === 'vObs') renderObs(); else renderLog();
+  if (ui.view === 'vAtt') { const pf = periodFor(ui.cls, att.date); if (pf) att.period = String(pf); loadSession(); } else if (ui.view === 'vObs') renderObs(); else renderLog();
 });
 
 function renderLog() {
   const c = classByName(ui.cls);
   if (!data.classes.length) {
     $('studs').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>${cfg.url ? 'ما فيه صفوف بعد' : 'ابدأ من الإعدادات'}</b>${cfg.url ? 'أضف صفوفك وطلابك في ملف Google Sheets، بعدها اضغط تحديث البيانات.' : 'اربط التطبيق بملف Google Sheets من تبويب الإعدادات.'}</div>`;
-    $('pos').innerHTML = $('neg').innerHTML = ''; $('selInfo').textContent = ''; return;
+    $('bGroups').innerHTML = ''; $('selInfo').textContent = ''; document.body.classList.remove('selOn'); return;
   }
-  const q = $('q').value.trim();
-  const studs = (c ? c.students : []).filter((s) => !q || s.name.includes(q));
+  const q = $('q').value.trim(), grid = ui.sv !== 'list';
+  const studs = (c ? c.students : []).filter((s, i) => !q || s.name.includes(q) || String(i + 1) === q);
+  document.querySelectorAll('#vt button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sv === 'grid') === grid)));
+  $('studs').classList.toggle('grid', grid);
+  // اليوم: صافي نقاط كل طالب + الغياب (للمربعات)
+  const tNet = {}, pk = c && presentKeys(c), pset = pk && new Set(pk);
+  if (grid && c) allRecords().forEach((r) => { if (r.cls === c.name && r.date === today()) { const kk = keyOf(r); tNet[kk] = (tNet[kk] || 0) + (Number(r.pts) || 0); } });
   $('studs').innerHTML = studs.length ? studs.map((s) => {
-    const k = s.id || s.name, st = statsFor(s.id || (c.name + '|' + s.name));
+    const k = s.id || s.name, no = c.students.indexOf(s) + 1;
+    if (grid) {
+      const sk = stuKey(c.name, s), n = tNet[sk], abs = pset && !pset.has(sk);
+      const tone = abs ? 'a' : n > 0 ? 'p' : n < 0 ? 'n' : '';
+      return `<button type="button" class="st tl ${tone}" data-k="${esc(k)}" aria-pressed="${sel.has(k)}" aria-label="${no} ${esc(s.name)}${abs ? ' غائب' : ''}"><b>${no}</b><span>${esc(s.name)}</span>${n ? `<i>${sgn(n)}</i>` : ''}</button>`;
+    }
+    const st = statsFor(s.id || (c.name + '|' + s.name));
     const tone = st.pts < 0 ? 'o' : st.pts >= (data.thresholds.good || 3) ? 'g' : '';
-    const no = c.students.indexOf(s) + 1;
     return `<button type="button" class="st" data-k="${esc(k)}" aria-pressed="${sel.has(k)}"><b>${no}</b><span>${esc(s.name)}</span>${st.rs.length ? `<i class="${tone}" title="مجموع النقاط">${sgn(st.pts)}</i>` : ''}</button>`;
-  }).join('') : `<div class="empty" style="grid-column:1/-1">${q ? 'ما فيه طالب بهذا الاسم.' : 'ما فيه طلاب في هذا الصف بعد.'}</div>`;
+  }).join('') : `<div class="empty" style="grid-column:1/-1">${q ? 'ما فيه طالب بهذا الاسم أو الرقم.' : 'ما فيه طلاب في هذا الصف بعد.'}</div>`;
   $('selInfo').innerHTML = sel.size ? `${sel.size} مختار · <button class="link" type="button" id="clr">إلغاء الاختيار</button>` : (c ? c.students.length + ' طالب' : '');
+  // لوحة السلوكيات مقسّمة على المجالين
+  document.body.classList.toggle('selOn', sel.size > 0);
+  const names = c ? c.students.filter((s) => sel.has(s.id || s.name)).map((s) => s.name.split(' ')[0]) : [];
+  $('shWho').textContent = sel.size ? (names.slice(0, 2).join(' و') + (names.length > 2 ? ' و' + (names.length - 2) + ' آخرين' : '')) : '٢ · اضغط السلوك';
   const btn = (b, i) => `<button type="button" class="bh ${b.type === 'سلبي' ? 'n' : 'p'}" data-i="${i}"><span>${esc(b.label)}</span><small>${sgn(b.pts)}</small></button>`;
-  $('pos').innerHTML = data.behaviors.map((b, i) => (b.type !== 'سلبي' && showBeh(b, c) ? btn(b, i) : '')).join('');
-  $('neg').innerHTML = data.behaviors.map((b, i) => (b.type === 'سلبي' && showBeh(b, c) ? btn(b, i) : '')).join('');
+  const vis = data.behaviors.map((b, i) => [b, i]).filter(([b]) => showBeh(b, c));
+  const groups = [['سلوك الطالب', vis.filter(([b]) => b.dom === 'سلوك الطالب')], ['الأداء الأكاديمي', vis.filter(([b]) => b.dom === 'الأداء الأكاديمي')], ['أخرى', vis.filter(([b]) => b.dom !== 'سلوك الطالب' && b.dom !== 'الأداء الأكاديمي')]];
+  $('bGroups').innerHTML = groups.filter((g) => g[1].length).map(([t, xs]) => `<div class="bg"><h3>${t}</h3><div class="behs">${xs.filter(([b]) => b.type !== 'سلبي').concat(xs.filter(([b]) => b.type === 'سلبي')).map(([b, i]) => btn(b, i)).join('')}</div></div>`).join('');
   renderRBtn();
 }
 $('studs').addEventListener('click', (e) => {
@@ -603,7 +674,9 @@ $('studs').addEventListener('click', (e) => {
 $('selInfo').addEventListener('click', (e) => { if (e.target.id === 'clr') { sel.clear(); renderLog(); } });
 $('q').addEventListener('input', renderLog);
 const onBeh = (e) => { const b = e.target.closest('.bh'); if (b) record(data.behaviors[+b.dataset.i]); };
-$('pos').addEventListener('click', onBeh); $('neg').addEventListener('click', onBeh);
+$('bGroups').addEventListener('click', onBeh);
+$('shX').addEventListener('click', () => { sel.clear(); renderLog(); });
+$('vt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ui.sv = b.dataset.sv; save(K.ui, ui); renderLog(); });
 
 /* ---------- جولة التدريب ---------- */
 const R = { on: 'سلّم التدريب في الوقت', late: 'سلّم التدريب خارج الوقت', solved: 'حل التدريب ولم يسلّمه', not: 'لم يحل التدريب' };
@@ -634,6 +707,71 @@ function presentKeys(c) {
   const last = rows.reduce((m, r) => (r.period > m ? r.period : m), 0);
   const abs = new Set(rows.filter((r) => r.period === last && r.status === 'غائب').map((r) => r.id || (r.cls + '|' + r.name)));
   return c.students.map((s) => stuKey(c.name, s)).filter((k) => !abs.has(k));
+}
+/* ---------- جدول المعلم ---------- */
+const DAYN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const SCH = () => data.schedule || { rows: [], normal: [], ramadan: [], skips: [] };
+const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const toMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const isRamadan = (ds) => { const x = SCH(); return !!(x.rFrom && x.rTo && ds >= x.rFrom && ds <= x.rTo && x.ramadan && x.ramadan.length); };
+const perTimes = (ds) => (isRamadan(ds) ? SCH().ramadan : SCH().normal) || [];
+function lessonsOn(ds) {
+  const x = SCH(); if (!x.rows || !x.rows.length || (x.from && ds < x.from)) return [];
+  const wd = new Date(ds + 'T12:00:00').getDay();
+  return x.rows.filter((r) => r.day === wd).sort((a, b) => a.period - b.period);
+}
+function nowLesson() {
+  const ds = today(), ls = lessonsOn(ds), pt = perTimes(ds), d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+  const withT = ls.map((l) => Object.assign({ t: pt.find((x) => x.p === l.period) }, l)).filter((l) => l.t);
+  return withT.find((l) => m >= toMin(l.t.start) - 5 && m < toMin(l.t.end)) || withT.find((l) => toMin(l.t.start) > m && toMin(l.t.start) - m <= 15) || null;
+}
+function periodFor(cls, ds) { // رقم الحصة الافتراضي لهذا الصف في هذا اليوم
+  const ls = lessonsOn(ds).filter((l) => l.cls === cls); if (!ls.length) return null;
+  if (ds !== today()) return ls[0].period;
+  const pt = perTimes(ds), d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+  const past = ls.filter((l) => { const t = pt.find((x) => x.p === l.period); return t && toMin(t.start) - 15 <= m; });
+  return (past.length ? past[past.length - 1] : ls[0]).period;
+}
+function autoPick() {
+  const L = nowLesson(); renderTodayLine(L);
+  if (!L || !classByName(L.cls) || (rnd && rnd.date === today() && rnd.rounds && rnd.rounds.length && !rnd.reviewed)) return;
+  const key = today() + '|' + L.period;
+  if (ui.autoKey === key) return;
+  ui.autoKey = key; ui.cls = L.cls; sel.clear(); save(K.ui, ui);
+  att.date = today(); att.period = String(L.period);
+  renderAll(); if (ui.view === 'vAtt') loadSession();
+}
+function renderTodayLine(L) {
+  $('today').textContent = fmtToday.format(new Date()) + (isRamadan(today()) ? ' · توقيت رمضان' : '') + (L ? ' · الحصة ' + L.period + ' · ' + L.cls : '');
+}
+const skipSet = () => new Set((SCH().skips || []).concat(sq));
+function missingLessons() {
+  const x = SCH(); if (!x.rows || !x.rows.length) return [];
+  const have = new Set(allAttendance().map((r) => r.key)), sk = skipSet(), out = [], d0 = new Date(), m = d0.getHours() * 60 + d0.getMinutes();
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i); const ds = ymd(d);
+    if (x.from && ds < x.from) break;
+    const pt = perTimes(ds);
+    lessonsOn(ds).forEach((l) => {
+      if (!classByName(l.cls)) return;
+      const t = pt.find((q) => q.p === l.period);
+      if (i === 0 && (!t || toMin(t.end) > m)) return; // اليوم: بس الحصص اللي خلصت
+      const key = ds + '|' + l.cls + '|' + l.period;
+      if (!have.has(key) && !sk.has(key)) out.push({ ds, cls: l.cls, period: l.period, key });
+    });
+  }
+  return out;
+}
+function renderMissing() {
+  const box = $('aMiss'); if (!box) return;
+  const ms = missingLessons(), x = SCH(), ls = lessonsOn(today()), L = nowLesson();
+  document.querySelector('.nav [data-v=vAtt]').classList.toggle('dot', ms.length > 0);
+  const todayRow = ls.length ? `<div class="tday"><span class="hint">جدول اليوم${isRamadan(today()) ? ' (رمضان)' : ''}:</span>${ls.map((l) => { const t = perTimes(today()).find((q) => q.p === l.period); return `<span class="tc${L && L.period === l.period ? ' now' : ''}">الحصة ${l.period} · <bdi>${esc(l.cls)}</bdi>${t ? ` <small>${t.start}</small>` : ''}</span>`; }).join('')}</div>` : '';
+  if (!x.rows || !x.rows.length) { box.innerHTML = '<div class="hint">أضف جدولك في ورقة «جدولي» في ملف Google Sheets، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
+  box.innerHTML = todayRow + (ms.length ? `<div class="card miss"><div class="hd"><h2>حصص ما سجّلت حضورها (${ms.length})</h2></div>${ms.slice(0, 8).map((q) => {
+    const d = new Date(q.ds + 'T12:00:00');
+    return `<div class="fol"><div class="w"><b>${DAYN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} · الحصة ${q.period}</b><span><bdi>${esc(q.cls)}</bdi></span></div><div class="fb"><button class="ok" type="button" data-mk="${esc(q.key)}">سجّل الحين</button><button class="nok" type="button" data-sk="${esc(q.key)}">ما صارت حصة</button></div></div>`;
+  }).join('')}${ms.length > 8 ? `<div class="hint">و${ms.length - 8} غيرها…</div>` : ''}</div>` : '');
 }
 function todaySession(cls) {
   const rows = allAttendance().filter((r) => r.cls === cls && r.date === today());
@@ -873,6 +1011,7 @@ function loadSession() {
   renderAtt();
 }
 function renderAtt() {
+  renderMissing();
   const c = classByName(ui.cls);
   $('aDate').value = att.date; $('aPer').value = att.period;
   $('aTitle').value = att.title; $('aReq').value = att.req;
@@ -907,7 +1046,12 @@ $('aType').addEventListener('click', (e) => {
   const wasDefault = !att.req || att.req === REQ0[att.type];
   att.type = b.dataset.t; if (wasDefault) att.req = REQ0[att.type]; renderAtt();
 });
-$('aDate').addEventListener('change', (e) => { att.date = e.target.value || today(); loadSession(); });
+$('aDate').addEventListener('change', (e) => { att.date = e.target.value || today(); const pf = periodFor(ui.cls, att.date); if (pf) att.period = String(pf); loadSession(); });
+$('aMiss').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sk) { sq = sq.concat([b.dataset.sk]); save('bt.sq', sq); showToast('تمام', 'انحسبت «ما صارت حصة»', 'n', false); renderMissing(); renderSync(); sync(); return; }
+  if (b.dataset.mk) { const [ds, ...rest] = b.dataset.mk.split('|'); const per = rest.pop(); ui.cls = rest.join('|'); save(K.ui, ui); att.date = ds; att.period = per; renderClasses(); loadSession(); window.scrollTo({ top: 0 }); }
+});
 $('aPer').addEventListener('change', (e) => { att.period = e.target.value; loadSession(); });
 $('aTitle').addEventListener('input', (e) => { att.title = e.target.value; });
 $('aReq').addEventListener('input', (e) => { att.req = e.target.value; });
@@ -999,15 +1143,40 @@ function renderObs() {
   if (!c) { $('oBody').innerHTML = '<div class="empty"><b>ما فيه صفوف بعد</b>أضف صفوفك وطلابك في ملف Google Sheets.</div>'; return; }
   if (oView === 't') return renderObsTable(c);
   const w = +oView, rows = obsFor(c, w);
+  if (rows && ui.op !== 'detail') return renderPulse(c, w, rows);
   const modeHint = `<div class="hint" style="margin-bottom:8px">نظام التقييم في هذا الصف: <b>${c.mode === 'كامل' ? 'كامل' : 'مبسّط'}</b> · ${c.mode === 'كامل' ? 'السلوك يبدأ من 4، والأكاديمي من نسبة التسليم في الجولات' : 'الطالب يبدأ بـ 4 في السلوك والأكاديمي، والسلبي ينقص والإيجابي يعوّض'} (تغيّره من ورقة «الصفوف»)</div>`;
   if (!rows) { $('oBody').innerHTML = `<div class="empty"><b>حدّد تواريخ وقفة ${w}</b>من فوق، عشان أحسب التقدير من التسجيلات اللي بين التاريخين.</div>`; return; }
-  $('oBody').innerHTML = modeHint + rows.map((r) => `<div class="orow"><b>${r.no}</b><div class="nm">${esc(r.s.name)}<small>${r.n ? cnt(r.n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل') + ' في الوقفة' : ''}${r.sess ? ` · <span class="${r.abAlert ? 'warn' : ''}">${r.abAlert ? '⚠️ غياب متكرر: ' : ''}غاب ${r.ab} من ${r.sess} ${r.sess >= 3 && r.sess <= 10 ? 'حصص' : 'حصة'}</span>` : ''}${r.full && r.doms[1].rate !== null && r.doms[1].rounds < 3 ? ' <span class="warn">جولات قليلة</span>' : ''}</small></div>
+  $('oBody').innerHTML = opSwitch('detail') + modeHint + rows.map((r) => `<div class="orow" id="or-${r.no}"><b>${r.no}</b><div class="nm">${esc(r.s.name)}<small>${r.n ? cnt(r.n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل') + ' في الوقفة' : ''}${r.sess ? ` · <span class="${r.abAlert ? 'warn' : ''}">${r.abAlert ? '⚠️ غياب متكرر: ' : ''}غاب ${r.ab} من ${r.sess} ${r.sess >= 3 && r.sess <= 10 ? 'حصص' : 'حصة'}</span>` : ''}${r.full && r.doms[1].rate !== null && r.doms[1].rounds < 3 ? ' <span class="warn">جولات قليلة</span>' : ''}</small></div>
     <div class="doms">${r.doms.map((d) => `<label class="dm s${d.val}${d.over ? ' ov' : ''}"><span>${d.d}<em style="font-style:normal">${d.rate !== null ? `تسليم ${d.rate}% · ` : ''}صافي <bdi dir="ltr">${d.net > 0 ? '+' + d.net : d.net < 0 ? '−' + Math.abs(d.net) : 0}</bdi></em></span>
       <select data-ok="${esc(d.okey)}" data-k="${esc(r.k)}" data-d="${d.d}" data-w="${w}" aria-label="${esc(r.s.name)}: ${d.d}">
         <option value=""${d.over ? '' : ' selected'}>مقترح: ${LV[d.auto]} (${d.auto})</option>
         ${[4, 3, 2, 1].map((v) => `<option value="${v}"${d.over && d.val === v ? ' selected' : ''}>${LV[v]} (${v})</option>`).join('')}
       </select></label>`).join('')}</div></div>`).join('');
 }
+const opSwitch = (cur) => `<div class="vt opv" role="group" aria-label="طريقة العرض"><button type="button" data-op="pulse" aria-pressed="${cur === 'pulse'}">نظرة الصف</button><button type="button" data-op="detail" aria-pressed="${cur === 'detail'}">التفاصيل والتعديل</button></div>`;
+let oF = 'all';
+function renderPulse(c, w, rows) {
+  const fin = (r) => r.doms.map((d) => d.val);
+  const ok = rows.filter((r) => fin(r).every((v) => v === 4)).length;
+  const follow = rows.filter((r) => fin(r).some((v) => v <= 2));
+  const absA = rows.filter((r) => r.abAlert);
+  const list = oF === 'follow' ? follow : oF === 'abs' ? absA : rows;
+  const chip = (id, t, n) => `<button type="button" data-of="${id}" aria-pressed="${oF === id}">${t}${n != null ? ' (' + n + ')' : ''}</button>`;
+  $('oBody').innerHTML = opSwitch('pulse') + `
+    <div class="pstat"><div><b class="c4">${ok}</b><span>درجة كاملة في المجالين</span></div><div><b class="c1">${follow.length}</b><span>يحتاجون متابعة</span></div><div><b>${absA.length}</b><span>غياب متكرر</span></div></div>
+    <div class="pf">${chip('all', 'الكل')}${chip('follow', 'يحتاجون متابعة', follow.length)}${chip('abs', 'غياب متكرر', absA.length)}</div>
+    ${list.length ? `<div class="pgrid">${list.map((r) => { const [b, a] = fin(r), need = b <= 2 || a <= 2 || r.abAlert;
+      return `<button type="button" class="pt${need ? ' need' : ''}" data-no="${r.no}" aria-label="${esc(r.s.name)}: سلوك ${b}، أكاديمي ${a}${r.abAlert ? '، غياب متكرر' : ''}"><span class="pn">${r.no}. ${esc(r.s.name)}</span><span class="pp"><i class="q${b}">سلوك ${b}</i><i class="q${a}">أكاديمي ${a}</i></span>${r.abAlert ? `<small>غاب ${r.ab} من ${r.sess}</small>` : ''}</button>`; }).join('')}</div>` : '<div class="empty">ما فيه أحد هني 👍</div>'}
+    <div class="plg"><span><i class="q4"></i>4</span><span><i class="q3"></i>3</span><span><i class="q2"></i>2</span><span><i class="q1"></i>1</span><span>اضغط على الطالب تفتح تفاصيله وتعدّل درجته</span></div>
+    <div class="pcopy"><div><b>جاهز لجدول الوزارة</b><span>انسخ الدرجات والصقها مباشرة</span></div><button class="btn" type="button" id="pCopy">جدول الوزارة</button></div>`;
+}
+$('oBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.op) { ui.op = b.dataset.op; save(K.ui, ui); renderObs(); return; }
+  if (b.dataset.of) { oF = b.dataset.of; renderObs(); return; }
+  if (b.classList.contains('pt')) { ui.op = 'detail'; save(K.ui, ui); renderObs(); const el = $('or-' + b.dataset.no); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } return; }
+  if (b.id === 'pCopy') { oView = 't'; renderObs(); }
+});
 function renderObsTable(c) {
   const a = obsFor(c, 1), b = obsFor(c, 2);
   const cell = (x, i) => (x ? `<td class="${x[i].doms ? '' : ''}${x[i] && x[i].over ? 'o' : ''}">${x[i].val}</td>` : '<td>—</td>');
@@ -1155,8 +1324,9 @@ $('cSave').addEventListener('click', async () => {
 $('cRefresh').addEventListener('click', () => sync(true));
 
 /* ---------- المظهر ---------- */
-const THEME0 = { navy: '#17306B', yel: '#F4B400', grn: '#0F7B5F', org: '#C2510C', z: 100, tile: 'm', bcols: '3', radius: '16' };
+const THEME0 = { navy: '#0077A8', yel: '#E8A600', grn: '#1E8A4C', org: '#D2512A', z: 100, tile: 'm', bcols: '3', radius: '16' };
 const PRESETS = [
+  ['أزرق الوزارة', { navy: '#0077A8', yel: '#E8A600', grn: '#1E8A4C', org: '#D2512A' }],
   ['دفتر كحلي', { navy: '#17306B', yel: '#F4B400', grn: '#0F7B5F', org: '#C2510C' }],
   ['أخضر مدرسي', { navy: '#1F5C45', yel: '#E9B949', grn: '#2E7D32', org: '#C0392B' }],
   ['بنفسجي', { navy: '#4B2C83', yel: '#F2A93B', grn: '#13795B', org: '#C4471D' }],
@@ -1165,6 +1335,7 @@ const PRESETS = [
 ];
 const TILE = { s: ['68px', '58px'], m: ['80px', '68px'], l: ['104px', '84px'] };
 let theme = Object.assign({}, THEME0, load('bt.theme', {}));
+if (!load('bt.tv2', 0)) { ['navy', 'yel', 'grn', 'org'].forEach((k) => { theme[k] = THEME0[k]; }); save('bt.theme', theme); save('bt.tv2', 1); } // ألوان التصميم الجديد مرة وحدة
 function applyTheme() {
   const r = document.documentElement.style;
   ['navy', 'yel', 'grn', 'org'].forEach((k) => r.setProperty('--' + k, theme[k]));
@@ -1217,6 +1388,7 @@ function renderAll() {
 
 if (!cfg.url || !cfg.token) ui.view = 'vSet';
 go(ui.view);
+autoPick();
 sync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
