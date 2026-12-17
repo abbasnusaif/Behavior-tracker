@@ -214,6 +214,16 @@ body.cmp #vRnd{gap:8px}
 .late label{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
 .late input{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff}
 .fb{display:flex;gap:6px;flex:none}
+.sch{display:flex;flex-direction:column;gap:14px}
+.gwrap{overflow-x:auto;margin:0 -4px}
+.sg,.pt2{border-collapse:separate;border-spacing:3px;width:100%}
+.sg th,.pt2 th{font-size:12px;font-weight:800;color:var(--soft);padding:2px;white-space:nowrap}
+.sg tbody th{text-align:start;color:var(--ink)}
+.sg select{width:100%;min-width:32px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;font-weight:700;text-align:center;padding:0 2px;-webkit-appearance:none;appearance:none;color:var(--ink)}
+.sg select.on{background:var(--pale);border-color:var(--navy);color:var(--navy)}
+.pt2 th{text-align:start}.pt2 thead th{text-align:center}.pt2 input{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px;padding:0 4px}
+.scount{display:flex;flex-wrap:wrap;gap:6px}.scount span{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--pale)}
+.scount .ok{background:var(--grnB);color:var(--grnT)}.scount .bad{background:var(--orgB);color:var(--orgT)}
 .tday{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tc{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.tc small{color:var(--soft);font-weight:500}
 .tc.now{background:var(--navy);border-color:var(--navy);color:#fff}.tc.now small{color:#D6ECF6}
 .miss{border:1.5px solid var(--org)}.miss h2{color:var(--orgT)}.miss .fol{flex-wrap:wrap}.miss .w{flex:1 1 100%}.miss .fb{width:100%}.miss .fb button{flex:1}
@@ -380,8 +390,26 @@ body.cmp #vRnd{gap:8px}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
 .kv dt{color:var(--soft)}.kv dd{margin:0;font-weight:700}
 </style>
+  <section id="vSch" class="sch" hidden aria-label="جدولي">
+    <div class="card">
+      <div class="hd"><h2>الجدول الأسبوعي</h2><span class="hint">اختر الصف في خانة اليوم والحصة</span></div>
+      <div class="gwrap"><table class="sg" id="sGrid"></table></div>
+      <div id="sCount" class="scount"></div>
+      <label class="f">الجدول ساري من<input id="sFrom" type="date"><small>إذا تغيّر الجدول في نص الفصل، غيّر الشبكة واكتب تاريخ بداية الجدول الجديد.</small></label>
+    </div>
+    <div class="card">
+      <div class="hd"><h2>أوقات الحصص</h2><span class="hint">العادي ورمضان</span></div>
+      <div class="gwrap"><table class="pt2" id="sTimes"></table></div>
+      <div class="gwrap"><table class="pt2" id="sTimesR"></table></div>
+      <div class="frm"><label>بداية رمضان<input id="sRf" type="date"></label><label>نهاية رمضان<input id="sRt" type="date"></label></div>
+    </div>
+    <div class="was" id="sPend" hidden>التعديلات محفوظة في الجهاز وتنرسل للشيت أول ما يتوفر النت.</div>
+    <button class="btn" type="button" id="sSave">حفظ الجدول</button>
+  </section>
+
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
+      <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
       <label class="f">رابط التطبيق (Web app URL)<input id="cUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><small>تنسخه من Apps Script بعد النشر (Deploy).</small></label>
       <label class="f">الرمز السري<input id="cTok" type="password" dir="ltr" autocomplete="off"><small>نفس الرمز اللي كتبته في الملف: متابع السلوك ← ضبط الرمز السري للتطبيق.</small></label>
@@ -490,7 +518,7 @@ let oq = load(K.oq, { waqfat: null, overrides: {} });
 let sq = load('bt.sq', []); // حصص «ما صارت» تنتظر الإرسال
 const oqCount = () => (oq.waqfat ? 1 : 0) + Object.keys(oq.overrides).length;
 if (!data.attendance) data.attendance = [];
-const pending = () => queue.length + aq.length + dq.length + oqCount() + sq.length;
+const pending = () => queue.length + aq.length + dq.length + oqCount() + sq.length + (schq ? 1 : 0);
 let ui = Object.assign({ view: 'vLog', cls: '', rCls: '', rStu: '' }, load(K.ui, {}));
 let sel = new Set(), lastBatch = [], syncing = false, syncErr = '', toastTimer = 0;
 
@@ -542,7 +570,8 @@ async function sync(force) {
       const batch = queue.slice(0, 200), sess = aq.slice(0, 20), dn = dq.slice(0, 300);
       const ob = oqCount() ? { waqfat: oq.waqfat, overrides: Object.values(oq.overrides) } : null;
       const sk = sq.slice(0, 100);
-      const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ token: cfg.token, records: batch, attendance: sess, done: dn, obs: ob, skips: sk }), signal: timeout(25000) });
+      const scq = schq;
+      const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ token: cfg.token, records: batch, attendance: sess, done: dn, obs: ob, skips: sk, schedule: scq }), signal: timeout(25000) });
       const j = await res.json();
       if (!j.ok) throw new Error(j.error || 'ما انرسلت التسجيلات.');
       const acc = new Set(j.accepted || []), ks = new Set(j.sessions || []), ds = new Set(j.done || []);
@@ -550,9 +579,10 @@ async function sync(force) {
       aq = aq.filter((x) => !ks.has(x.key));
       dq = dq.filter((x) => !ds.has(x.uid));
       if (ob && j.obs && j.obs.ok) { oq = { waqfat: null, overrides: {} }; save(K.oq, oq); }
+      if (scq && j.schedule) { schq = null; save('bt.schq', null); }
       if (sk.length && j.skips) { const sent = new Set(sk); sq = sq.filter((x) => !sent.has(x)); save('bt.sq', sq); }
       save(K.queue, queue); save(K.aq, aq); save(K.dq, dq);
-      if (!acc.size && !ks.size && !ds.size && !(ob && j.obs) && !(sk.length && j.skips) && pending()) throw new Error('الملف ما استقبل الحضور. حدّث كود Apps Script وانشره نسخة جديدة.');
+      if (!acc.size && !ks.size && !ds.size && !(ob && j.obs) && !(sk.length && j.skips) && !(scq && j.schedule) && pending()) throw new Error('الملف ما استقبل الحضور. حدّث كود Apps Script وانشره نسخة جديدة.');
     }
     await fetchData();
     syncErr = '';
@@ -710,7 +740,8 @@ function presentKeys(c) {
 }
 /* ---------- جدول المعلم ---------- */
 const DAYN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const SCH = () => data.schedule || { rows: [], normal: [], ramadan: [], skips: [] };
+let schq = load('bt.schq', null); // تعديل الجدول من التطبيق ينتظر الإرسال
+const SCH = () => { const b = data.schedule || { rows: [], normal: [], ramadan: [], skips: [] }; return schq ? Object.assign({}, b, schq) : b; };
 const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const toMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const isRamadan = (ds) => { const x = SCH(); return !!(x.rFrom && x.rTo && ds >= x.rFrom && ds <= x.rTo && x.ramadan && x.ramadan.length); };
@@ -767,13 +798,55 @@ function renderMissing() {
   const box = $('aMiss'); if (!box) return;
   const ms = missingLessons(), x = SCH(), ls = lessonsOn(today()), L = nowLesson();
   document.querySelector('.nav [data-v=vAtt]').classList.toggle('dot', ms.length > 0);
-  const todayRow = ls.length ? `<div class="tday"><span class="hint">جدول اليوم${isRamadan(today()) ? ' (رمضان)' : ''}:</span>${ls.map((l) => { const t = perTimes(today()).find((q) => q.p === l.period); return `<span class="tc${L && L.period === l.period ? ' now' : ''}">الحصة ${l.period} · <bdi>${esc(l.cls)}</bdi>${t ? ` <small>${t.start}</small>` : ''}</span>`; }).join('')}</div>` : '';
-  if (!x.rows || !x.rows.length) { box.innerHTML = '<div class="hint">عبّي جدولك في ورقة «جدولي» في ملف Google Sheets (اختر الصف في خانة اليوم والحصة)، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
+  const todayRow = ls.length ? `<div class="tday"><button class="link" type="button" data-gs="1">جدولي ✎</button><span class="hint">جدول اليوم${isRamadan(today()) ? ' (رمضان)' : ''}:</span>${ls.map((l) => { const t = perTimes(today()).find((q) => q.p === l.period); return `<span class="tc${L && L.period === l.period ? ' now' : ''}">الحصة ${l.period} · <bdi>${esc(l.cls)}</bdi>${t ? ` <small>${t.start}</small>` : ''}</span>`; }).join('')}</div>` : '';
+  if (!x.rows || !x.rows.length) { box.innerHTML = '<div class="hint">عبّي جدولك من <button class="link" type="button" data-gs="1">جدولي ✎</button>، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
   box.innerHTML = todayRow + (ms.length ? `<div class="card miss"><div class="hd"><h2>حصص ما سجّلت حضورها (${ms.length})</h2></div>${ms.slice(0, 8).map((q) => {
     const d = new Date(q.ds + 'T12:00:00');
     return `<div class="fol"><div class="w"><b>${DAYN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} · الحصة ${q.period}</b><span><bdi>${esc(q.cls)}</bdi>${esc(courseOf(q.cls))}</span></div><div class="fb"><button class="ok" type="button" data-mk="${esc(q.key)}">سجّل الحين</button><button class="nok" type="button" data-sk="${esc(q.key)}">ما صارت حصة</button></div></div>`;
   }).join('')}${ms.length > 8 ? `<div class="hint">و${ms.length - 8} غيرها…</div>` : ''}</div>` : '');
 }
+/* ---------- صفحة جدولي ---------- */
+let sDraft = null;
+function renderSch() {
+  const x = SCH();
+  if (!sDraft) {
+    const g = DAYN.slice(0, 5).map(() => Array(7).fill(''));
+    (x.rows || []).forEach((r) => { if (r.day < 5 && r.period >= 1 && r.period <= 7) g[r.day][r.period - 1] = r.cls; });
+    const tm = (arr, p) => (arr || []).find((q) => q.p === p) || {};
+    sDraft = { g, from: x.from || '', rFrom: x.rFrom || '', rTo: x.rTo || '',
+      t: Array.from({ length: 7 }, (_, i) => { const a = tm(x.normal, i + 1), b = tm(x.ramadan, i + 1); return [a.start || '', a.end || '', b.start || '', b.end || '']; }) };
+  }
+  const names = data.classes.map((c) => c.name);
+  const opt = (v) => `<option value=""></option>` + names.map((n) => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(n)}</option>`).join('') + (v && !names.includes(v) ? `<option selected>${esc(v)}</option>` : '');
+  $('sGrid').innerHTML = `<thead><tr><th></th>${[1, 2, 3, 4, 5, 6, 7].map((p) => `<th>${p}</th>`).join('')}</tr></thead><tbody>` +
+    sDraft.g.map((row, d) => `<tr><th>${DAYN[d].replace(/^ال/, '')}</th>${row.map((v, p) => `<td><select data-d="${d}" data-p="${p}" class="${v ? 'on' : ''}" aria-label="${DAYN[d]} الحصة ${p + 1}">${opt(v)}</select></td>`).join('')}</tr>`).join('') + '</tbody>';
+  const cnt = {}; sDraft.g.forEach((r) => r.forEach((v) => { if (v) cnt[v] = (cnt[v] || 0) + 1; }));
+  $('sCount').innerHTML = data.classes.map((c) => { const n = cnt[c.name] || 0, w = c.weekly || 0, ok = w ? n === w : null;
+    return `<span class="${ok === true ? 'ok' : ok === false ? 'bad' : ''}"><bdi>${esc(c.name)}</bdi>${c.course ? ' · ' + esc(c.course) : ''} · ${n} ${n === 1 ? 'حصة' : n === 2 ? 'حصتين' : 'حصص'}${w ? ' من ' + w : ''} ${ok === true ? '✓' : ok === false ? '⚠' : ''}</span>`; }).join('');
+  $('sFrom').value = sDraft.from; $('sRf').value = sDraft.rFrom; $('sRt').value = sDraft.rTo;
+  const tt = (j0, lbl) => `<thead><tr><th>${lbl}</th><th>البداية</th><th>النهاية</th></tr></thead><tbody>` +
+    sDraft.t.map((r, i) => `<tr><th>الحصة ${i + 1}</th>${[j0, j0 + 1].map((j) => `<td><input type="time" data-i="${i}" data-j="${j}" value="${r[j]}" aria-label="${lbl}: الحصة ${i + 1} ${j % 2 ? 'النهاية' : 'البداية'}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('sTimes').innerHTML = tt(0, 'التوقيت العادي'); $('sTimesR').innerHTML = tt(2, 'توقيت رمضان');
+  $('sPend').hidden = !schq;
+}
+$('vSch').addEventListener('change', (e) => {
+  const t = e.target; if (!sDraft) return;
+  if (t.dataset.d != null) { sDraft.g[+t.dataset.d][+t.dataset.p] = t.value; t.className = t.value ? 'on' : ''; renderSch(); }
+  else if (t.dataset.i != null) sDraft.t[+t.dataset.i][+t.dataset.j] = t.value;
+  else if (t.id === 'sFrom') sDraft.from = t.value; else if (t.id === 'sRf') sDraft.rFrom = t.value; else if (t.id === 'sRt') sDraft.rTo = t.value;
+});
+$('sSave').addEventListener('click', () => {
+  if (!sDraft) return;
+  const rows = []; sDraft.g.forEach((r, d) => r.forEach((v, p) => { if (v) rows.push({ day: d, period: p + 1, cls: v }); }));
+  const normal = [], ramadan = [];
+  sDraft.t.forEach((r, i) => { if (r[0] && r[1]) normal.push({ p: i + 1, start: r[0], end: r[1] }); if (r[2] && r[3]) ramadan.push({ p: i + 1, start: r[2], end: r[3] }); });
+  if ((sDraft.rFrom && !sDraft.rTo) || (!sDraft.rFrom && sDraft.rTo)) { showToast('تواريخ رمضان ناقصة', 'اكتب البداية والنهاية', 'o', false); return; }
+  schq = { rows, normal, ramadan, from: sDraft.from, rFrom: sDraft.rFrom, rTo: sDraft.rTo };
+  save('bt.schq', schq); sDraft = null;
+  showToast('انحفظ الجدول', navigator.onLine ? 'ينرسل للشيت الحين' : 'ينرسل لما يرجع النت', 'g', false);
+  renderSch(); renderSync(); sync(); autoPick();
+});
+$('goSch').addEventListener('click', () => { sDraft = null; go('vSch'); });
 function todaySession(cls) {
   const rows = allAttendance().filter((r) => r.cls === cls && r.date === today());
   if (!rows.length) return null;
@@ -1050,6 +1123,7 @@ $('aType').addEventListener('click', (e) => {
 $('aDate').addEventListener('change', (e) => { att.date = e.target.value || today(); const pf = periodFor(ui.cls, att.date); if (pf) att.period = String(pf); loadSession(); });
 $('aMiss').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.gs) { sDraft = null; go('vSch'); return; }
   if (b.dataset.sk) { sq = sq.concat([b.dataset.sk]); save('bt.sq', sq); showToast('تمام', 'انحسبت «ما صارت حصة»', 'n', false); renderMissing(); renderSync(); sync(); return; }
   if (b.dataset.mk) { const [ds, ...rest] = b.dataset.mk.split('|'); const per = rest.pop(); ui.cls = rest.join('|'); save(K.ui, ui); att.date = ds; att.period = per; renderClasses(); loadSession(); window.scrollTo({ top: 0 }); }
 });
@@ -1365,12 +1439,12 @@ $('tReset').addEventListener('click', () => { theme = Object.assign({}, THEME0);
 applyTheme();
 
 /* ---------- التنقل ---------- */
-const titles = { vRnd: 'جولة التدريب', vLog: 'تسجيل سلوك', vAtt: 'الحضور', vObs: 'الملاحظة المنظمة', vRep: 'تقرير الطالب', vSet: 'الإعدادات' };
+const titles = { vSch: 'جدولي', vRnd: 'جولة التدريب', vLog: 'تسجيل سلوك', vAtt: 'الحضور', vObs: 'الملاحظة المنظمة', vRep: 'تقرير الطالب', vSet: 'الإعدادات' };
 function go(v) {
   ui.view = v; save(K.ui, ui);
-  ['vLog', 'vRnd', 'vAtt', 'vObs', 'vRep', 'vSet'].forEach((id) => { $(id).hidden = id !== v; });
+  ['vLog', 'vRnd', 'vAtt', 'vObs', 'vRep', 'vSet', 'vSch'].forEach((id) => { $(id).hidden = id !== v; });
   if (v === 'vAtt') { att.date = att.date || today(); loadSession(); }
-  document.querySelectorAll('.nav button').forEach((b) => { if (b.dataset.v === (v === 'vRnd' ? 'vLog' : v)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.nav button').forEach((b) => { if (b.dataset.v === (v === 'vRnd' ? 'vLog' : v === 'vSch' ? 'vSet' : v)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('title').textContent = titles[v];
   if (typeof cmpCheck === 'function') cmpCheck();
   renderAll();
@@ -1383,6 +1457,7 @@ function renderAll() {
   if (ui.view === 'vAtt') renderAtt();
   if (ui.view === 'vRnd') renderRnd();
   if (ui.view === 'vObs') renderObs();
+  if (ui.view === 'vSch') renderSch();
   if (ui.view === 'vRep') renderReport();
   if (ui.view === 'vSet') { renderSettings(); renderLook(); }
 }
