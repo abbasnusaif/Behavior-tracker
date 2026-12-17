@@ -742,8 +742,9 @@ function autoPick() {
   renderAll(); if (ui.view === 'vAtt') loadSession();
 }
 function renderTodayLine(L) {
-  $('today').textContent = fmtToday.format(new Date()) + (isRamadan(today()) ? ' · توقيت رمضان' : '') + (L ? ' · الحصة ' + L.period + ' · ' + L.cls : '');
+  $('today').textContent = fmtToday.format(new Date()) + (isRamadan(today()) ? ' · توقيت رمضان' : '') + (L ? ' · الحصة ' + L.period + ' · ' + L.cls + courseOf(L.cls) : '');
 }
+const courseOf = (n) => { const c = classByName(n); return c && c.course ? ' · ' + c.course : ''; };
 const skipSet = () => new Set((SCH().skips || []).concat(sq));
 function missingLessons() {
   const x = SCH(); if (!x.rows || !x.rows.length) return [];
@@ -767,10 +768,10 @@ function renderMissing() {
   const ms = missingLessons(), x = SCH(), ls = lessonsOn(today()), L = nowLesson();
   document.querySelector('.nav [data-v=vAtt]').classList.toggle('dot', ms.length > 0);
   const todayRow = ls.length ? `<div class="tday"><span class="hint">جدول اليوم${isRamadan(today()) ? ' (رمضان)' : ''}:</span>${ls.map((l) => { const t = perTimes(today()).find((q) => q.p === l.period); return `<span class="tc${L && L.period === l.period ? ' now' : ''}">الحصة ${l.period} · <bdi>${esc(l.cls)}</bdi>${t ? ` <small>${t.start}</small>` : ''}</span>`; }).join('')}</div>` : '';
-  if (!x.rows || !x.rows.length) { box.innerHTML = '<div class="hint">أضف جدولك في ورقة «جدولي» في ملف Google Sheets، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
+  if (!x.rows || !x.rows.length) { box.innerHTML = '<div class="hint">عبّي جدولك في ورقة «جدولي» في ملف Google Sheets (اختر الصف في خانة اليوم والحصة)، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
   box.innerHTML = todayRow + (ms.length ? `<div class="card miss"><div class="hd"><h2>حصص ما سجّلت حضورها (${ms.length})</h2></div>${ms.slice(0, 8).map((q) => {
     const d = new Date(q.ds + 'T12:00:00');
-    return `<div class="fol"><div class="w"><b>${DAYN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} · الحصة ${q.period}</b><span><bdi>${esc(q.cls)}</bdi></span></div><div class="fb"><button class="ok" type="button" data-mk="${esc(q.key)}">سجّل الحين</button><button class="nok" type="button" data-sk="${esc(q.key)}">ما صارت حصة</button></div></div>`;
+    return `<div class="fol"><div class="w"><b>${DAYN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} · الحصة ${q.period}</b><span><bdi>${esc(q.cls)}</bdi>${esc(courseOf(q.cls))}</span></div><div class="fb"><button class="ok" type="button" data-mk="${esc(q.key)}">سجّل الحين</button><button class="nok" type="button" data-sk="${esc(q.key)}">ما صارت حصة</button></div></div>`;
   }).join('')}${ms.length > 8 ? `<div class="hint">و${ms.length - 8} غيرها…</div>` : ''}</div>` : '');
 }
 function todaySession(cls) {
