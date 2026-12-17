@@ -224,6 +224,7 @@ body.cmp #vRnd{gap:8px}
 .pt2 th{text-align:start}.pt2 thead th{text-align:center}.pt2 input{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px;padding:0 4px}
 .scount{display:flex;flex-wrap:wrap;gap:6px}.scount span{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--pale)}
 .scount .ok{background:var(--grnB);color:var(--grnT)}.scount .bad{background:var(--orgB);color:var(--orgT)}
+.wbtns{display:flex;gap:8px;flex-wrap:wrap}.wbtns .btn{flex:1}
 .tday{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tc{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.tc small{color:var(--soft);font-weight:500}
 .tc.now{background:var(--navy);border-color:var(--navy);color:#fff}.tc.now small{color:#D6ECF6}
 .miss{border:1.5px solid var(--org)}.miss h2{color:var(--orgT)}.miss .fol{flex-wrap:wrap}.miss .w{flex:1 1 100%}.miss .fb{width:100%}.miss .fb button{flex:1}
@@ -320,7 +321,7 @@ body.cmp #vRnd{gap:8px}
         <b>وقفة 1</b><label>من<input type="date" id="w1f"></label><label>إلى<input type="date" id="w1t"></label>
         <b>وقفة 2</b><label>من<input type="date" id="w2f"></label><label>إلى<input type="date" id="w2t"></label>
       </div>
-      <button class="btn g" type="button" id="wSave">حفظ التواريخ</button>
+      <div class="wbtns"><button class="btn g" type="button" id="wSave">حفظ التواريخ</button><button class="btn g" type="button" id="wSug" hidden>اقترح من بداية الفصل</button></div>
     </div>
     <div class="oseg" id="oSeg" role="group" aria-label="العرض"><button type="button" data-o="1">وقفة 1</button><button type="button" data-o="2">وقفة 2</button><button type="button" data-o="t">جدول الوزارة</button></div>
     <div class="legend2" id="oLeg"><span><b>سلوك الطالب:</b> يبدأ من 4. ولا سلبي ← 4، وسالب 1 أو 2 ← 3، وسالب 3 إلى 5 ← 2، وسالب 6 أو أكثر ← 1. والإيجابي يعوّض.</span><span><b>الأداء الأكاديمي:</b> في النظام المبسّط مثل السلوك يبدأ من 4. وفي النظام الكامل من نسبة التسليم في الجولات: 85% فأكثر ← 4، و60% ← 3، و35% ← 2، وأقل ← 1.</span><span>تقدر تغيّر أي تقدير، والمعدّل يتلوّن بإطار أصفر.</span></div>
@@ -392,6 +393,11 @@ body.cmp #vRnd{gap:8px}
 </style>
   <section id="vSch" class="sch" hidden aria-label="جدولي">
     <div class="card">
+      <div class="hd"><h2>الفصل الدراسي</h2><span class="hint">من التقويم الوزاري</span></div>
+      <div class="frm"><label>بداية الفصل<input id="sTs" type="date"></label><label>نهاية الفصل<input id="sTe" type="date"></label></div>
+      <div id="sStop"></div>
+    </div>
+    <div class="card">
       <div class="hd"><h2>الجدول الأسبوعي</h2><span class="hint">اختر الصف في خانة اليوم والحصة</span></div>
       <div class="gwrap"><table class="sg" id="sGrid"></table></div>
       <div id="sCount" class="scount"></div>
@@ -409,7 +415,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 18</div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 19</div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
       <label class="f">رابط التطبيق (Web app URL)<input id="cUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><small>تنسخه من Apps Script بعد النشر (Deploy).</small></label>
@@ -519,7 +525,7 @@ let oq = load(K.oq, { waqfat: null, overrides: {} });
 let sq = load('bt.sq', []); // حصص «ما صارت» تنتظر الإرسال
 const oqCount = () => (oq.waqfat ? 1 : 0) + Object.keys(oq.overrides).length;
 if (!data.attendance) data.attendance = [];
-const pending = () => queue.length + aq.length + dq.length + oqCount() + sq.length + (schq ? 1 : 0);
+const pending = () => queue.length + aq.length + dq.length + oqCount() + sq.length + (schq ? 1 : 0) + (tq ? 1 : 0);
 let ui = Object.assign({ view: 'vLog', cls: '', rCls: '', rStu: '' }, load(K.ui, {}));
 let sel = new Set(), lastBatch = [], syncing = false, syncErr = '', toastTimer = 0;
 
@@ -571,8 +577,8 @@ async function sync(force) {
       const batch = queue.slice(0, 200), sess = aq.slice(0, 20), dn = dq.slice(0, 300);
       const ob = oqCount() ? { waqfat: oq.waqfat, overrides: Object.values(oq.overrides) } : null;
       const sk = sq.slice(0, 100);
-      const scq = schq;
-      const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ token: cfg.token, records: batch, attendance: sess, done: dn, obs: ob, skips: sk, schedule: scq }), signal: timeout(25000) });
+      const scq = schq, tqq = tq;
+      const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ token: cfg.token, records: batch, attendance: sess, done: dn, obs: ob, skips: sk, schedule: scq, term: tqq }), signal: timeout(25000) });
       const j = await res.json();
       if (!j.ok) throw new Error(j.error || 'ما انرسلت التسجيلات.');
       const acc = new Set(j.accepted || []), ks = new Set(j.sessions || []), ds = new Set(j.done || []);
@@ -581,9 +587,10 @@ async function sync(force) {
       dq = dq.filter((x) => !ds.has(x.uid));
       if (ob && j.obs && j.obs.ok) { oq = { waqfat: null, overrides: {} }; save(K.oq, oq); }
       if (scq && j.schedule) { schq = null; save('bt.schq', null); }
+      if (tqq && j.term && tq === tqq) { tq = null; save('bt.tq', null); }
       if (sk.length && j.skips) { const sent = new Set(sk); sq = sq.filter((x) => !sent.has(x)); save('bt.sq', sq); }
       save(K.queue, queue); save(K.aq, aq); save(K.dq, dq);
-      if (!acc.size && !ks.size && !ds.size && !(ob && j.obs) && !(sk.length && j.skips) && !(scq && j.schedule) && pending()) throw new Error('الملف ما استقبل الحضور. حدّث كود Apps Script وانشره نسخة جديدة.');
+      if (!acc.size && !ks.size && !ds.size && !(ob && j.obs) && !(sk.length && j.skips) && !(scq && j.schedule) && !(tqq && j.term) && pending()) throw new Error('الملف ما استقبل الحضور. حدّث كود Apps Script وانشره نسخة جديدة.');
     }
     await fetchData();
     syncErr = '';
@@ -742,13 +749,15 @@ function presentKeys(c) {
 /* ---------- جدول المعلم ---------- */
 const DAYN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 let schq = load('bt.schq', null); // تعديل الجدول من التطبيق ينتظر الإرسال
-const SCH = () => { const b = data.schedule || { rows: [], normal: [], ramadan: [], skips: [] }; return schq ? Object.assign({}, b, schq) : b; };
+let tq = load('bt.tq', null); // «انتهت الحصص» / «رجّع الحصص» ينتظر الإرسال
+const SCH = () => { const b = data.schedule || { rows: [], normal: [], ramadan: [], skips: [] }; const x = schq ? Object.assign({}, b, schq) : Object.assign({}, b); if (tq) x.stopped = tq.stop; return x; };
+const termActive = (ds) => { const x = SCH(); return !(x.termStart && ds < x.termStart) && !(x.termEnd && ds > x.termEnd) && !(x.stopped && ds >= x.stopped); };
 const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const toMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const isRamadan = (ds) => { const x = SCH(); return !!(x.rFrom && x.rTo && ds >= x.rFrom && ds <= x.rTo && x.ramadan && x.ramadan.length); };
 const perTimes = (ds) => (isRamadan(ds) ? SCH().ramadan : SCH().normal) || [];
 function lessonsOn(ds) {
-  const x = SCH(); if (!x.rows || !x.rows.length || (x.from && ds < x.from)) return [];
+  const x = SCH(); if (!x.rows || !x.rows.length || (x.from && ds < x.from) || !termActive(ds)) return [];
   const wd = new Date(ds + 'T12:00:00').getDay();
   return x.rows.filter((r) => r.day === wd).sort((a, b) => a.period - b.period);
 }
@@ -783,7 +792,7 @@ function missingLessons() {
   const have = new Set(allAttendance().map((r) => r.key)), sk = skipSet(), out = [], d0 = new Date(), m = d0.getHours() * 60 + d0.getMinutes();
   for (let i = 0; i < 14; i++) {
     const d = new Date(); d.setDate(d.getDate() - i); const ds = ymd(d);
-    if (x.from && ds < x.from) break;
+    if ((x.from && ds < x.from) || (x.termStart && ds < x.termStart)) break;
     const pt = perTimes(ds);
     lessonsOn(ds).forEach((l) => {
       if (!classByName(l.cls)) return;
@@ -814,7 +823,7 @@ function renderSch() {
     const g = DAYN.slice(0, 5).map(() => Array(7).fill(''));
     (x.rows || []).forEach((r) => { if (r.day < 5 && r.period >= 1 && r.period <= 7) g[r.day][r.period - 1] = r.cls; });
     const tm = (arr, p) => (arr || []).find((q) => q.p === p) || {};
-    sDraft = { g, from: x.from || '', rFrom: x.rFrom || '', rTo: x.rTo || '',
+    sDraft = { g, from: x.from || '', rFrom: x.rFrom || '', rTo: x.rTo || '', ts: x.termStart || '', te: x.termEnd || '',
       t: Array.from({ length: 7 }, (_, i) => { const a = tm(x.normal, i + 1), b = tm(x.ramadan, i + 1); return [a.start || '', a.end || '', b.start || '', b.end || '']; }) };
   }
   const names = data.classes.map((c) => c.name);
@@ -824,7 +833,10 @@ function renderSch() {
   const cnt = {}; sDraft.g.forEach((r) => r.forEach((v) => { if (v) cnt[v] = (cnt[v] || 0) + 1; }));
   $('sCount').innerHTML = data.classes.map((c) => { const n = cnt[c.name] || 0, w = c.weekly || 0, ok = w ? n === w : null;
     return `<span class="${ok === true ? 'ok' : ok === false ? 'bad' : ''}"><bdi>${esc(c.name)}</bdi>${c.course ? ' · ' + esc(c.course) : ''} · ${n} ${n === 1 ? 'حصة' : n === 2 ? 'حصتين' : 'حصص'}${w ? ' من ' + w : ''} ${ok === true ? '✓' : ok === false ? '⚠' : ''}</span>`; }).join('');
-  $('sFrom').value = sDraft.from; $('sRf').value = sDraft.rFrom; $('sRt').value = sDraft.rTo;
+  $('sFrom').value = sDraft.from; $('sRf').value = sDraft.rFrom; $('sRt').value = sDraft.rTo; $('sTs').value = sDraft.ts; $('sTe').value = sDraft.te;
+  const stp = SCH().stopped;
+  $('sStop').innerHTML = stp ? `<div class="was">الحصص منتهية من ${esc(dmy(stp))}: التطبيق ما يختار حصص وما ينبهك.</div><button class="btn g" type="button" id="sUnstop">رجّع الحصص</button>`
+    : `<button class="btn g" type="button" id="sDoStop">انتهت الحصص (من اليوم)</button><div class="hint">إذا الطلاب وقفوا يجون قبل نهاية الفصل: يوقف اختيار الحصص والتنبيهات.</div>`;
   const tt = (j0, lbl) => `<thead><tr><th>${lbl}</th><th>البداية</th><th>النهاية</th></tr></thead><tbody>` +
     sDraft.t.map((r, i) => `<tr><th>الحصة ${i + 1}</th>${[j0, j0 + 1].map((j) => `<td><input type="time" data-i="${i}" data-j="${j}" value="${r[j]}" aria-label="${lbl}: الحصة ${i + 1} ${j % 2 ? 'النهاية' : 'البداية'}"></td>`).join('')}</tr>`).join('') + '</tbody>';
   $('sTimes').innerHTML = tt(0, 'التوقيت العادي'); $('sTimesR').innerHTML = tt(2, 'توقيت رمضان');
@@ -834,6 +846,7 @@ $('vSch').addEventListener('change', (e) => {
   const t = e.target; if (!sDraft) return;
   if (t.dataset.d != null) { sDraft.g[+t.dataset.d][+t.dataset.p] = t.value; t.className = t.value ? 'on' : ''; renderSch(); }
   else if (t.dataset.i != null) sDraft.t[+t.dataset.i][+t.dataset.j] = t.value;
+  else if (t.id === 'sTs') sDraft.ts = t.value; else if (t.id === 'sTe') sDraft.te = t.value;
   else if (t.id === 'sFrom') sDraft.from = t.value; else if (t.id === 'sRf') sDraft.rFrom = t.value; else if (t.id === 'sRt') sDraft.rTo = t.value;
 });
 $('sSave').addEventListener('click', () => {
@@ -842,12 +855,20 @@ $('sSave').addEventListener('click', () => {
   const normal = [], ramadan = [];
   sDraft.t.forEach((r, i) => { if (r[0] && r[1]) normal.push({ p: i + 1, start: r[0], end: r[1] }); if (r[2] && r[3]) ramadan.push({ p: i + 1, start: r[2], end: r[3] }); });
   if ((sDraft.rFrom && !sDraft.rTo) || (!sDraft.rFrom && sDraft.rTo)) { showToast('تواريخ رمضان ناقصة', 'اكتب البداية والنهاية', 'o', false); return; }
-  schq = { rows, normal, ramadan, from: sDraft.from, rFrom: sDraft.rFrom, rTo: sDraft.rTo };
+  if (sDraft.ts && sDraft.te && sDraft.ts > sDraft.te) { showToast('تواريخ الفصل غلط', 'البداية لازم تكون قبل النهاية', 'o', false); return; }
+  schq = { rows, normal, ramadan, from: sDraft.from, rFrom: sDraft.rFrom, rTo: sDraft.rTo, termStart: sDraft.ts, termEnd: sDraft.te };
   save('bt.schq', schq); sDraft = null;
   showToast('انحفظ الجدول', navigator.onLine ? 'ينرسل للشيت الحين' : 'ينرسل لما يرجع النت', 'g', false);
   renderSch(); renderSync(); sync(); autoPick();
 });
 $('goSch').addEventListener('click', () => { sDraft = null; go('vSch'); });
+$('sStop').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'sDoStop' && !confirm('انتهت الحصص من اليوم؟\nالتطبيق يوقف اختيار الحصص وتنبيهات الحضور. وتقدر ترجّعها متى ما تبي.')) return;
+  tq = { stop: b.id === 'sDoStop' ? today() : '' }; save('bt.tq', tq);
+  showToast(tq.stop ? 'انتهت الحصص' : 'رجعت الحصص', tq.stop ? 'وقف اختيار الحصص والتنبيهات' : 'التطبيق يتابع جدولك مرة ثانية', 'n', false);
+  renderSch(); renderSync(); sync(); autoPick();
+});
 function todaySession(cls) {
   const rows = allAttendance().filter((r) => r.cls === cls && r.date === today());
   if (!rows.length) return null;
@@ -1212,6 +1233,7 @@ function obsFor(c, w) {
 }
 function renderObs() {
   const wq = waqfat();
+  $('wSug').hidden = !SCH().termStart;
   [['w1f', 0, 'from'], ['w1t', 0, 'to'], ['w2f', 1, 'from'], ['w2t', 1, 'to']].forEach(([id, i, f]) => { if (document.activeElement !== $(id)) $(id).value = (wq[i] && wq[i][f]) || ''; });
   document.querySelectorAll('#oSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.o === oView));
   $('oLeg').hidden = oView === 't';
@@ -1281,6 +1303,13 @@ $('oBody').addEventListener('change', (e) => {
   const s = c && c.students.find((x) => stuKey(c.name, x) === k);
   oq.overrides[sel.dataset.ok] = { key: sel.dataset.ok, cls: c ? c.name : '', id: s ? s.id : '', name: s ? s.name : '', w: +sel.dataset.w, dom: sel.dataset.d, val: sel.value === '' ? '' : +sel.value };
   save(K.oq, oq); renderObs(); renderSync(); sync();
+});
+$('wSug').addEventListener('click', () => {
+  const ts = SCH().termStart, te = SCH().termEnd; if (!ts) return;
+  const add = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+  const cap = (ds) => (te && ds > te ? te : ds);
+  $('w1f').value = ts; $('w1t').value = cap(add(ts, 34)); $('w2f').value = cap(add(ts, 35)); $('w2t').value = cap(add(ts, 69));
+  showToast('اقتراح: كل وقفة 5 أسابيع', 'عدّل لو تبي، وبعدها اضغط «حفظ التواريخ»', 'n', false);
 });
 $('wSave').addEventListener('click', () => {
   const g = (id) => $(id).value || '';
