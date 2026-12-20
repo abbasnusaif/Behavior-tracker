@@ -364,6 +364,19 @@ body.cmp #vRnd{gap:8px}
 .li .d{font-size:12px;color:var(--soft);flex:none;text-align:left}
 .wait{font-size:11px;color:var(--orgT);font-weight:700}
 .rcols{display:grid;gap:14px}
+.dgrid{display:grid;gap:12px;margin:12px 0}@media(min-width:560px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;break-inside:avoid}
+.dh{display:flex;justify-content:space-between;align-items:center}.dh b{font-size:17px;font-weight:800;color:var(--ink)}.dh span{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.gauge{display:block;width:100%;max-width:250px;height:auto;margin:4px auto 0}
+.dch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.dch div{background:var(--pale);border-radius:12px;padding:7px 4px;text-align:center}
+.dch b{display:block;font-size:18px;font-weight:800;color:var(--ink)}.dch b.g{color:var(--grn)}.dch b.o{color:var(--org)}.dch b.b{color:var(--navy)}.dch span{font-size:11.5px;color:var(--soft)}
+.dln{display:flex;gap:8px;align-items:flex-start;margin-top:9px;font-size:14px;line-height:1.5}.dln i{font-style:normal;font-weight:800;width:18px;text-align:center}.dln i.g{color:var(--grn)}.dln i.o{color:var(--org)}
+.dln span[contenteditable]{flex:1;border-radius:6px;outline:none;padding:0 2px}.dln span[contenteditable]:focus{background:#FFF7DB}
+.dcmp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft);text-align:center}
+.gd{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.dcmp i.ar{font-style:normal;font-weight:800}.dcmp .up{color:var(--grn)}.dcmp .dn{color:var(--org)}.dcmp b{font-weight:800}
+.rfc{display:inline-flex;gap:4px}.rfc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}.rfc button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.dtag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.dtag.b{background:#E1F5EE;color:#085041}.dtag.a{background:#E6F1FB;color:#0C447C}
 @media(min-width:900px){.rcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .ph{display:none}
 </style>
@@ -419,7 +432,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 24 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 26 · <span id="codeVer">كود الشيت: —</span></div>
       <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
@@ -494,6 +507,7 @@ body.cmp #vRnd{gap:8px}
   .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:6px}
   .ph h2{font-size:26px;color:var(--navy);margin:0}
   .card,.met,.who{break-inside:avoid}
+  .dgrid{grid-template-columns:1fr 1fr!important}.dln span[contenteditable]{background:none!important}
   .who{background:#fff;color:var(--ink);border:1px solid var(--line)}.who p{color:var(--soft)}
   .met.d{background:#fff;color:var(--navy);border-color:var(--line)}.met.d span{color:var(--soft)}
   .sig{display:grid!important}
@@ -1168,7 +1182,8 @@ function renderAtt() {
   const lates = c.students.map((s, i) => ({ s, i, k: stuKey(c.name, s) })).filter((x) => att.st[x.k] === 'متأخر');
   $('aLate').innerHTML = lates.length ? `<div class="card late"><h2>سبب التأخير (اختياري)</h2><div class="hint">ملاحظة بس وما تنقص شي. التأخير بدون عذر سجّله من «تسجيل».</div>${lates.map((x) => `<label><b>${x.i + 1}. ${esc(x.s.name)}</b><input type="text" maxlength="200" data-lk="${esc(x.k)}" value="${esc(att.note[x.k] || '')}" placeholder="مثل: كان مع المشرف"></label>`).join('')}</div>` : '';
   $('aCnt').innerHTML = `<span class="c-p">${n['حاضر']} حاضر</span><span class="c-a">${n['غائب']} غائب</span><span class="c-l">${n['متأخر']} متأخر</span>`;
-  const fol = all.filter((r) => r.cls === ui.cls && r.follow === 'لم يكمل').sort((a, b) => (a.date < b.date ? 1 : -1));
+  const cc = classByName(ui.cls), fks = new Set(cc ? cc.students.map((s) => stuKey(cc.name, s)).filter((k) => !k.includes('|')) : []);
+  const fol = all.filter((r) => (r.cls === ui.cls || (r.id && fks.has(r.id))) && r.follow === 'لم يكمل').sort((a, b) => (a.date < b.date ? 1 : -1));
   $('fCnt').textContent = fol.length ? cnt(fol.length, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') : '';
   $('fList').innerHTML = fol.length ? fol.map((r) => `<div class="fol"><div class="w"><b>${esc(r.name)} <span class="tag ${r.type !== 'حصة عادية' ? 't' : ''}">${esc(r.type)}</span></b><span>${esc(dmy(r.date))} · ${esc(r.title || 'بدون عنوان')}${r.req ? ' · المطلوب: ' + esc(r.req) : ''}</span></div><div class="fb"><button class="ok" type="button" data-u="${esc(r.uid)}">تم ✓</button><button class="nok" type="button" data-u="${esc(r.uid)}">ما كمّل ✗</button></div></div>`).join('') : '<div class="hint">ما فيه أحد عليه متابعة في هذا الصف 👍</div>';
 }
@@ -1243,17 +1258,23 @@ function overrideMap() {
   return m;
 }
 function domOf(r, bm) { const b = bm[r.beh]; return (b && b.dom) || (r.type === 'سلبي' ? 'سلوك الطالب' : 'الأداء الأكاديمي'); }
-function obsFor(c, w) {
-  const wq = waqfat()[w - 1] || {};
+function obsFor(c, w, wqx) {
+  const wq = wqx || waqfat()[w - 1] || {};
   if (!wq.from || !wq.to) return null;
   const bm = behMap(), ov = overrideMap(), full = c.mode === 'كامل';
-  const rs = allRecords().filter((r) => r.cls === c.name && r.date >= wq.from && r.date <= wq.to);
-  const ar = allAttendance().filter((r) => r.cls === c.name && r.date >= wq.from && r.date <= wq.to);
-  const sess = new Set(ar.map((r) => r.key)).size;
+  // سجلات الطالب تمشي وياه برقمه الأكاديمي حتى لو انتقل من صف لصف عندك
+  const ks = new Set(c.students.map((s) => stuKey(c.name, s)));
+  const inW = (r) => r.date >= wq.from && r.date <= wq.to;
+  const rs = allRecords().filter((r) => inW(r) && (r.cls === c.name || ks.has(keyOf(r))));
+  const ar = allAttendance().filter((r) => inW(r) && (r.cls === c.name || ks.has(r.id || (r.cls + '|' + r.name))));
+  const sessC = new Set(ar.filter((r) => r.cls === c.name).map((r) => r.key)).size;
   return c.students.map((s, i) => {
     const k = stuKey(c.name, s);
     const mine = rs.filter((r) => keyOf(r) === k);
-    const ab = ar.filter((r) => r.status === 'غائب' && (r.id || (r.cls + '|' + r.name)) === k).length;
+    const myA = ar.filter((r) => (r.id || (r.cls + '|' + r.name)) === k);
+    const moved = myA.some((r) => r.cls !== c.name);
+    const sess = moved ? new Set(myA.map((r) => r.key)).size : sessC;
+    const ab = myA.filter((r) => r.status === 'غائب').length;
     const abAlert = sess > 0 && ab / sess >= ABS_ALERT;
     const doms = DOMS.map((d) => {
       const all = mine.filter((r) => domOf(r, bm) === d);
@@ -1365,6 +1386,49 @@ $('wSave').addEventListener('click', () => {
 /* ---------- التقرير ---------- */
 function opt(v, label, on) { return `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(label)}</option>`; }
 const MOVED = 'المنقولين';
+let rF = 'all';
+const GA = { 1: [27.9, 70.2], 2: [70.2, 27.9], 3: [129.8, 27.9], 4: [172.1, 70.2] };
+const GSEG = { 1: 'M22.03 97.96 A78 78 0 0 1 43.42 46.31', 2: 'M46.31 43.42 A78 78 0 0 1 97.96 22.03', 3: 'M102.04 22.03 A78 78 0 0 1 153.69 43.42', 4: 'M156.58 46.31 A78 78 0 0 1 177.97 97.96' };
+const GON = { 1: '#D9622B', 2: '#EE8E67', 3: '#5AAED6', 4: '#0077A8' }, GOFF = { 1: '#FBE0D3', 2: '#FDEDE6', 3: '#E2F1F8', 4: '#D6EAF3' }, GTX = { 1: '#7A2C0C', 2: '#7A2C0C', 3: '#0C5B80', 4: '#06415E' };
+function gauge(v, lbl) {
+  const segs = [1, 2, 3, 4].map((i) => `<path d="${GSEG[i]}" fill="none" stroke="${i === v ? GON[i] : GOFF[i]}" stroke-width="12" stroke-linecap="round"/>`).join('');
+  const dot = v ? `<circle cx="${GA[v][0]}" cy="${GA[v][1]}" r="7" fill="#fff" stroke="${GON[v]}" stroke-width="3"/>` : '';
+  return `<svg class="gauge" viewBox="0 -2 200 112" role="img" aria-label="${esc(lbl)}: ${v ? v + ' من 4، ' + LV[v] : 'ما فيه درجة'}">${segs}${dot}<text x="100" y="84" font-size="40" font-weight="800" fill="${v ? GTX[v] : '#999'}" text-anchor="middle" font-family="Tajawal">${v || '—'}<tspan font-size="15" fill="#8A94A6" dx="2">/4</tspan></text><text x="100" y="104" font-size="13" font-weight="700" fill="${v ? GON[v] : '#999'}" text-anchor="middle" font-family="Tajawal">${v ? LV[v] : ''}</text></svg>`;
+}
+const times2 = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n + ' مرات');
+function domainCards(c, s, isMv) {
+  // الوقفة الحالية: اللي فيها اليوم، وإلا آخر وقفة بدأت، وإلا الفصل كامل
+  const wq = waqfat(), td = today();
+  let wc = 0;
+  [1, 2].forEach((w) => { const q = wq[w - 1] || {}; if (q.from && q.to && q.from <= td) wc = w; });
+  const cc = isMv ? { name: s.from, students: [s], mode: (classByName(s.from) || {}).mode || 'مبسّط' } : c;
+  const k = stuKey(cc.name, s);
+  const rowOf = (w, wx) => { const r = obsFor(cc, w, wx); return r ? r.find((x) => x.k === k) : null; };
+  const all = { from: '0000-01-01', to: '9999-12-31' };
+  const cur = wc ? rowOf(wc) : rowOf(0, all), prev = wc === 2 ? rowOf(1) : null, nxt = wc === 1 ? rowOf(2) : null;
+  const per = wc ? wq[wc - 1] : all, bm = behMap();
+  const mine = allRecords().filter((r) => keyOf(r) === k && r.date >= per.from && r.date <= per.to);
+  const label = wc ? 'الوقفة ' + wc : 'الفصل كامل';
+  const cards = DOMS.map((d, di) => {
+    const x = cur ? cur.doms[di] : null, v = x ? x.val : 0;
+    const rs = mine.filter((r) => domOf(r, bm) === d);
+    const pos = rs.filter((r) => r.type === 'إيجابي').length, neg = rs.filter((r) => r.type === 'سلبي').length;
+    const net = rs.reduce((t, r) => t + (Number(r.pts) || 0), 0);
+    const top = (type) => { const m = {}; rs.filter((r) => r.type === type && !(type === 'إيجابي' && r.pts === 0)).forEach((r) => { m[r.beh] = (m[r.beh] || 0) + 1; }); const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return e ? e[0] + ' · ' + times2(e[1]) : ''; };
+    const good = top('إيجابي'), bad = top('سلبي');
+    const chips = di === 1 && x && x.rounds ? [[sgn(net), 'الصافي', net >= 0 ? 'g' : 'o'], [x.rate + '%', 'سلّم في الوقت', 'b'], [x.rounds, 'جولات', '']] : [[sgn(net), 'الصافي', net >= 0 ? 'g' : 'o'], [pos, 'إيجابي', 'g'], [neg, 'سلبي', 'o']];
+    const pv = prev ? prev.doms[di].val : null, nv = nxt ? nxt.doms[di].val : null;
+    const dot = (val) => `<span class="gd q${val}">${val}</span>`;
+    const cmp = prev ? `<span>الوقفة 1</span>${dot(pv)}<i class="ar ${v > pv ? 'up' : v < pv ? 'dn' : ''}">${v > pv ? '←' : v < pv ? '←' : '—'}</i>${dot(v)}<span>الوقفة 2</span><b class="${v > pv ? 'up' : v < pv ? 'dn' : ''}">${v > pv ? 'تحسّن' : v < pv ? 'تراجع' : 'ثابت'}</b>`
+      : wc === 1 ? '<span>الوقفة 2 للحين ما بدأت</span>' : '<span>حدد تواريخ الوقفات في «الملاحظة المنظمة» عشان تطلع الدرجة لكل وقفة</span>';
+    return `<div class="dcard"><div class="dh"><b>${di ? 'الأداء الأكاديمي' : 'سلوك الطالب'}</b><span>${label}</span></div>${gauge(v, d)}
+      <div class="dch">${chips.map(([n, t, cl]) => `<div><b class="${cl}">${n}</b><span>${t}</span></div>`).join('')}</div>
+      <div class="dln"><i class="g">✓</i><span contenteditable="true" spellcheck="false">${esc(good ? 'نقطة قوة: ' + good : (rs.length ? 'ما فيه إيجابيات مسجّلة في هالفترة' : 'ما فيه تسجيلات في هالفترة'))}</span></div>
+      <div class="dln"><i class="o">◎</i><span contenteditable="true" spellcheck="false">${esc(bad ? 'يحتاج تحسين: ' + bad : 'ما عليه ملاحظات سلبية 👏')}</span></div>
+      <div class="dcmp">${cmp}</div></div>`;
+  }).join('');
+  return { cards, label };
+}
 function renderReport() {
   const mv = data.moved || [];
   const names = data.classes.map((c) => c.name).concat(mv.length ? [MOVED] : []);
@@ -1385,24 +1449,22 @@ function renderReport() {
   const top = Object.entries(counts).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   const mx = top.length ? top[0][1].n : 1;
   const period = rs.length ? 'من ' + dmy(rs[rs.length - 1].date) + ' إلى ' + dmy(rs[0].date) : '';
+  const bm = behMap(), dm = domainCards(c, s, isMv);
+  const rsF = rF === 'all' ? rs : rs.filter((r) => (domOf(r, bm) === DOMS[1]) === (rF === 'acad'));
   $('rBody').innerHTML = `
     <div class="mhead"><img src="./emblem.png" alt="شعار مملكة البحرين"><div><b>مملكة البحرين</b><b>وزارة التربية والتعليم</b><span>${esc(cfg.school || SCHOOL0)}</span></div><div class="mdate">التاريخ: ${esc(new Date().toLocaleDateString('ar-BH-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }))}</div></div>
-    <div class="ph"><div><h2>تقرير سلوك الطالب</h2><div class="hint">${esc(cfg.school || '')}${cfg.school ? ' · ' : ''}مادة الرياضيات ${period ? '· الفترة ' + esc(period) : ''}</div></div><div class="hint">${esc(cfg.teacher || '')}</div></div>
+    <div class="ph"><div><h2>تقرير الطالب: السلوك والأداء</h2><div class="hint">${esc(cfg.school || '')}${cfg.school ? ' · ' : ''}مادة الرياضيات ${period ? '· الفترة ' + esc(period) : ''}</div></div><div class="hint">${esc(cfg.teacher || '')}</div></div>
+    <div class="who"><div class="av">${esc(s.name.slice(0, 1))}</div><div><h3>${esc(s.name)}</h3><p>صف ${esc(s.from || c.name)}${s.id ? ' · الرقم الأكاديمي ' + esc(s.id) : ''}${isMv ? '<br><b class="mvd">منقول' + (s.date ? ' بتاريخ ' + esc(dmy(s.date)) : '') + (s.to ? ' إلى ' + esc(s.to) : '') + '</b>' : ''}</p></div><span class="pill n">${esc(dm.label)}</span></div>
+    <div class="dgrid">${dm.cards}</div>
     <div class="rcols">
       <div class="rp">
-        <div class="who"><div class="av">${esc(s.name.slice(0, 1))}</div><div><h3>${esc(s.name)}</h3><p>صف ${esc(s.from || c.name)}${s.id ? ' · الرقم الأكاديمي ' + esc(s.id) : ''}${isMv ? '<br><b class="mvd">منقول' + (s.date ? ' بتاريخ ' + esc(dmy(s.date)) : '') + (s.to ? ' إلى ' + esc(s.to) : '') + '</b>' : ''}</p></div><span class="pill ${st.status[1]}">${st.status[0]}</span></div>
-        <div class="mets"><div class="met"><b style="color:var(--grn)">${st.pos}</b><span>سلوك إيجابي</span></div><div class="met"><b style="color:var(--org)">${st.neg}</b><span>سلوك سلبي</span></div><div class="met d"><b>${sgn(st.pts)}</b><span>مجموع النقاط</span></div></div>
-        <div class="card"><div class="hd"><h2>تطوّر النقاط أسبوعيًا</h2><span class="hint" id="trend"></span></div><div class="fig"><svg id="chart" role="img" aria-label="مجموع النقاط التراكمي أسبوعيًا"></svg></div></div>
+        <div class="card"><div class="hd"><h2>كل التسجيلات</h2><span class="rfc noprint" role="group" aria-label="فلترة التسجيلات">${[['all', 'الكل'], ['beh', 'السلوك'], ['acad', 'الأكاديمي']].map(([k, t]) => `<button type="button" data-rf="${k}" aria-pressed="${rF === k}">${t}</button>`).join('')}</span></div>${rsF.length ? rsF.map((r) => { const ac = domOf(r, bm) === DOMS[1]; return `<div class="li"><span class="dtag ${ac ? 'a' : 'b'}">${ac ? 'أكاديمي' : 'سلوك'}</span><span class="p ${r.type === 'سلبي' ? 'o' : 'g'}">${sgn(Number(r.pts) || 0)}</span><div class="w"><b>${esc(r.beh)}</b><span>${esc(r.note || 'بدون ملاحظة')}</span></div><div class="d">${esc(dmy(r.date))}${r.time ? '<br>' + esc(r.time) : ''}</div></div>`; }).join('') : '<div class="hint">ما فيه تسجيلات</div>'}</div>
       </div>
-      <div class="rp">
-        <div class="card"><h2>أكثر السلوكيات</h2>${top.length ? top.map(([k, v]) => `<div class="bar"><div class="t"><span>${esc(k)}</span><b style="color:${v.type === 'سلبي' ? 'var(--orgT)' : 'var(--grnT)'}">${times(v.n)}</b></div><div class="tr"><i style="width:${Math.round((v.n / mx) * 100)}%;background:${v.type === 'سلبي' ? 'var(--org)' : 'var(--grn)'}"></i></div></div>`).join('') : '<div class="hint">ما فيه تسجيل لهذا الطالب بعد.</div>'}</div>
-        <div class="card"><h2>كل التسجيلات</h2>${rs.length ? rs.map((r) => `<div class="li"><span class="p ${r.type === 'سلبي' ? 'o' : 'g'}">${sgn(Number(r.pts) || 0)}</span><div class="w"><b>${esc(r.beh)}</b><span>${esc(r.note || 'بدون ملاحظة')}</span></div><div class="d">${esc(dmy(r.date))}${r.time ? '<div>' + esc(r.time) + '</div>' : ''}${r.pending ? '<div class="wait">بانتظار الإرسال</div>' : ''}</div></div>`).join('') : '<div class="hint">ما فيه تسجيل بعد.</div>'}</div>
-      </div>
+      <div class="rp"></div>
     </div>
     <div class="sig"><div><span>توقيع المعلم</span><i></i></div><div><span>توقيع ولي الأمر</span><i></i></div></div>
     <div class="tfoot">معلم المادة: <b>${esc(cfg.teacher || TEACHER0)}</b></div>
     <button class="btn y noprint" type="button" id="print">طباعة تقرير ولي الأمر (PDF)</button>`;
-  drawChart(st.rs);
   renderAttReport(isMv ? { name: s.from } : c, s);
 }
 function renderAttReport(c, s) {
@@ -1448,6 +1510,7 @@ function drawChart(rs) {
   const d = P.length > 1 ? lastP.v - P[Math.max(0, P.length - 4)].v : 0;
   $('trend').textContent = P.length < 2 ? '' : d > 0 ? '↗ في تحسّن' : d < 0 ? '↘ يحتاج متابعة' : '→ ثابت';
 }
+$('rBody').addEventListener('click', (e) => { const b = e.target.closest('[data-rf]'); if (b) { rF = b.dataset.rf; renderReport(); } });
 $('rCls').addEventListener('change', (e) => { ui.rCls = e.target.value; ui.rStu = ''; save(K.ui, ui); renderReport(); });
 $('rStu').addEventListener('change', (e) => { ui.rStu = e.target.value; save(K.ui, ui); renderReport(); });
 $('rBody').addEventListener('click', (e) => { if (e.target.id === 'print') window.print(); const b = e.target.closest('.ok'); if (b) markDone(b.dataset.u); });

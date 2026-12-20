@@ -1,5 +1,5 @@
 /* متابع السلوك: يخلي التطبيق يفتح بدون نت، ويجيب آخر نسخة لما يكون فيه نت */
-const CACHE = 'bt-v24';
+const CACHE = 'bt-v26';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './emblem.png'];
 
 self.addEventListener('install', (e) => {
