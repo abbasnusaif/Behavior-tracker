@@ -227,6 +227,9 @@ body.cmp #vRnd{gap:8px}
 .wbtns{display:flex;gap:8px;flex-wrap:wrap}.wbtns .btn{flex:1}
 .tday{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tc{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.tc small{color:var(--soft);font-weight:500}
 .tc.now{background:var(--navy);border-color:var(--navy);color:#fff}.tc.now small{color:#D6ECF6}
+.sg th.rc{color:#8A6A10;font-size:10.5px}.sg td.rc select{background:#FFF8E6;border-style:dashed;border-color:#D9B860}.sg td.rc select.on{background:#F5C542;border-style:solid;border-color:#B8860B;color:#4A3500}
+.pt2 tr.rc th{color:#8A6A10}.pt2 tr.rc input{background:#FFF8E6}
+.tc.duty{background:#FFF3D1;border-color:#E0B84A;color:#5A4300}.tc.duty.now{background:#B8860B;border-color:#B8860B;color:#fff}
 .miss{border:1.5px solid var(--org)}.miss h2{color:var(--orgT)}.miss .fol{flex-wrap:wrap}.miss .w{flex:1 1 100%}.miss .fb{width:100%}.miss .fb button{flex:1}
 .nav button.dot{position:relative}.nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--org);border:2px solid #fff}.nok{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--org);background:#fff;color:var(--orgT);font-weight:800}
 .was{background:#FFF7DB;color:#7A5200;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700}
@@ -398,7 +401,7 @@ body.cmp #vRnd{gap:8px}
       <div id="sStop"></div>
     </div>
     <div class="card">
-      <div class="hd"><h2>الجدول الأسبوعي</h2><span class="hint">اختر الصف في خانة اليوم والحصة</span></div>
+      <div class="hd"><h2>الجدول الأسبوعي</h2><span class="hint">اختر الصف في خانة اليوم والحصة، و«مراقبة» في عمود الفسحة</span></div>
       <div class="gwrap"><table class="sg" id="sGrid"></table></div>
       <div id="sCount" class="scount"></div>
       <label class="f">الجدول ساري من<input id="sFrom" type="date"><small>إذا تغيّر الجدول في نص الفصل، غيّر الشبكة واكتب تاريخ بداية الجدول الجديد.</small></label>
@@ -415,7 +418,8 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 19</div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 23 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
       <label class="f">رابط التطبيق (Web app URL)<input id="cUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><small>تنسخه من Apps Script بعد النشر (Deploy).</small></label>
@@ -482,7 +486,7 @@ body.cmp #vRnd{gap:8px}
 <style>
 @media print{
   @page{size:A4;margin:14mm}
-  body{background:#fff}
+  html,body,main,#vRep,#rBody,.rcols{background:#fff!important}
   .top,.nav,.toast,.pick,#vLog,#vSet,.noprint{display:none!important}
   main{padding:0;max-width:none}
   #vRep{display:flex!important}
@@ -492,10 +496,16 @@ body.cmp #vRnd{gap:8px}
   .who{background:#fff;color:var(--ink);border:1px solid var(--line)}.who p{color:var(--soft)}
   .met.d{background:#fff;color:var(--navy);border-color:var(--line)}.met.d span{color:var(--soft)}
   .sig{display:grid!important}
+  .mhead{display:flex!important}.tfoot{display:block!important}
   [data-print]{display:inline!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .sig{display:none;grid-template-columns:1fr 1fr;gap:40px;margin-top:24px;font-size:15px}
+.mhead{display:none;align-items:center;gap:14px;border-bottom:3px double var(--ink);padding-bottom:10px;margin-bottom:10px}
+.mhead img{width:70px;height:auto}.mhead div{display:flex;flex-direction:column;line-height:1.5}
+.mhead b{font-size:17px;color:#111}.mhead span{font-size:15px;font-weight:700;color:#333}
+.mhead .mdate{margin-inline-start:auto;align-self:flex-end;font-size:13px;color:#333}
+.tfoot{display:none;text-align:center;margin-top:18px;padding-top:8px;border-top:1px solid var(--line);font-size:16px}
 .sig div{display:flex;flex-direction:column;gap:26px}.sig i{border-bottom:1px solid var(--soft)}
 </style>
 
@@ -505,6 +515,8 @@ const $ = (id) => document.getElementById(id);
 const K = { cfg: 'bt.cfg', data: 'bt.data', queue: 'bt.queue', ui: 'bt.ui', aq: 'bt.aq', dq: 'bt.dq', oq: 'bt.oq' };
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const NEED_CODE = 26; // أقل نسخة من كود الشيت يحتاجها التطبيق
+const SCHOOL0 = 'مدرسة مدينة عيسى الثانوية للبنين', TEACHER0 = 'عباس عبدعلي';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
 const nowTime = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -564,7 +576,7 @@ async function fetchData() {
   const res = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token), { signal: timeout(20000) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.error || 'ما قدرت أقرأ البيانات.');
-  data = { classes: j.classes || [], behaviors: j.behaviors || [], records: j.records || [], attendance: j.attendance || [], obs: j.obs || { waqfat: null, overrides: [] }, schedule: j.schedule || null, thresholds: j.thresholds || { good: 3, bad: 0 }, at: j.at || new Date().toISOString() };
+  data = { classes: j.classes || [], behaviors: j.behaviors || [], records: j.records || [], attendance: j.attendance || [], obs: j.obs || { waqfat: null, overrides: [] }, schedule: j.schedule || null, codeVersion: j.codeVersion || 0, thresholds: j.thresholds || { good: 3, bad: 0 }, at: j.at || new Date().toISOString() };
   save(K.data, data);
   setTimeout(autoPick, 0);
 }
@@ -761,6 +773,12 @@ function lessonsOn(ds) {
   const wd = new Date(ds + 'T12:00:00').getDay();
   return x.rows.filter((r) => r.day === wd).sort((a, b) => a.period - b.period);
 }
+const SLOTS = [1, 2, 'r1', 3, 4, 5, 'r2', 6, 7], RCS = { r1: 'الفسحة 1', r2: 'الفسحة 2' };
+function dutiesOn(ds) { // مراقبات الفسح في هذا اليوم مع أوقاتها
+  const x = SCH(); if (!x.duties || !x.duties.length || (x.from && ds < x.from) || !termActive(ds)) return [];
+  const wd = new Date(ds + 'T12:00:00').getDay(), rc = (x.recess || {})[isRamadan(ds) ? 'ramadan' : 'normal'] || {};
+  return x.duties.filter((r) => r.day === wd).map((r) => Object.assign({ t: rc[r.slot] || null }, r)).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
+}
 function nowLesson() {
   const ds = today(), ls = lessonsOn(ds), pt = perTimes(ds), d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   const withT = ls.map((l) => Object.assign({ t: pt.find((x) => x.p === l.period) }, l)).filter((l) => l.t);
@@ -808,8 +826,12 @@ function renderMissing() {
   const box = $('aMiss'); if (!box) return;
   const ms = missingLessons(), x = SCH(), ls = lessonsOn(today()), L = nowLesson();
   document.querySelector('.nav [data-v=vAtt]').classList.toggle('dot', ms.length > 0);
-  const todayRow = ls.length ? `<div class="tday"><button class="link" type="button" data-gs="1">جدولي ✎</button><span class="hint">جدول اليوم${isRamadan(today()) ? ' (رمضان)' : ''}:</span>${ls.map((l) => { const t = perTimes(today()).find((q) => q.p === l.period); return `<span class="tc${L && L.period === l.period ? ' now' : ''}">الحصة ${l.period} · <bdi>${esc(l.cls)}</bdi>${t ? ` <small>${t.start}</small>` : ''}</span>`; }).join('')}</div>` : '';
-  if (!x.rows || !x.rows.length) { box.innerHTML = '<div class="hint">عبّي جدولك من <button class="link" type="button" data-gs="1">جدولي ✎</button>، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
+  const du = dutiesOn(today()), dm = new Date(), mm = dm.getHours() * 60 + dm.getMinutes();
+  const items = ls.map((l) => ({ k: SLOTS.indexOf(l.period), l })).concat(du.map((r) => ({ k: SLOTS.indexOf(r.slot), r }))).sort((a, b) => a.k - b.k);
+  const todayRow = items.length ? `<div class="tday"><button class="link" type="button" data-gs="1">جدولي ✎</button><span class="hint">جدول اليوم${isRamadan(today()) ? ' (رمضان)' : ''}:</span>${items.map(({ l, r }) => {
+    if (r) { const on = r.t && mm >= toMin(r.t.start) - 10 && mm < toMin(r.t.end); return `<span class="tc duty${on ? ' now' : ''}">مراقبة ${RCS[r.slot]}${r.note !== 'مراقبة' ? ' · <bdi>' + esc(r.note) + '</bdi>' : ''}${r.t ? ` <small>${r.t.start}</small>` : ''}</span>`; }
+    const t = perTimes(today()).find((q) => q.p === l.period); return `<span class="tc${L && L.period === l.period ? ' now' : ''}">الحصة ${l.period} · <bdi>${esc(l.cls)}</bdi>${t ? ` <small>${t.start}</small>` : ''}</span>`; }).join('')}</div>` : '';
+  if (!x.rows || !x.rows.length) { box.innerHTML = todayRow || '<div class="hint">عبّي جدولك من <button class="link" type="button" data-gs="1">جدولي ✎</button>، والتطبيق يختار لك الصف والحصة لحاله وينبهك إذا نسيت الحضور.</div>'; return; }
   box.innerHTML = todayRow + (ms.length ? `<div class="card miss"><div class="hd"><h2>حصص ما سجّلت حضورها (${ms.length})</h2></div>${ms.slice(0, 8).map((q) => {
     const d = new Date(q.ds + 'T12:00:00');
     return `<div class="fol"><div class="w"><b>${DAYN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} · الحصة ${q.period}</b><span><bdi>${esc(q.cls)}</bdi>${esc(courseOf(q.cls))}</span></div><div class="fb"><button class="ok" type="button" data-mk="${esc(q.key)}">سجّل الحين</button><button class="nok" type="button" data-sk="${esc(q.key)}">ما صارت حصة</button></div></div>`;
@@ -823,13 +845,17 @@ function renderSch() {
     const g = DAYN.slice(0, 5).map(() => Array(7).fill(''));
     (x.rows || []).forEach((r) => { if (r.day < 5 && r.period >= 1 && r.period <= 7) g[r.day][r.period - 1] = r.cls; });
     const tm = (arr, p) => (arr || []).find((q) => q.p === p) || {};
-    sDraft = { g, from: x.from || '', rFrom: x.rFrom || '', rTo: x.rTo || '', ts: x.termStart || '', te: x.termEnd || '',
+    const du = DAYN.slice(0, 5).map(() => ({ r1: '', r2: '' }));
+    (x.duties || []).forEach((r) => { if (r.day < 5 && RCS[r.slot]) du[r.day][r.slot] = r.note; });
+    const rc = x.recess || {}, rt = ['r1', 'r2'].map((k) => { const a = (rc.normal || {})[k] || {}, b = (rc.ramadan || {})[k] || {}; return [a.start || '', a.end || '', b.start || '', b.end || '']; });
+    sDraft = { g, du, rt, from: x.from || '', rFrom: x.rFrom || '', rTo: x.rTo || '', ts: x.termStart || '', te: x.termEnd || '',
       t: Array.from({ length: 7 }, (_, i) => { const a = tm(x.normal, i + 1), b = tm(x.ramadan, i + 1); return [a.start || '', a.end || '', b.start || '', b.end || '']; }) };
   }
   const names = data.classes.map((c) => c.name);
   const opt = (v) => `<option value=""></option>` + names.map((n) => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(n)}</option>`).join('') + (v && !names.includes(v) ? `<option selected>${esc(v)}</option>` : '');
-  $('sGrid').innerHTML = `<thead><tr><th></th>${[1, 2, 3, 4, 5, 6, 7].map((p) => `<th>${p}</th>`).join('')}</tr></thead><tbody>` +
-    sDraft.g.map((row, d) => `<tr><th>${DAYN[d].replace(/^ال/, '')}</th>${row.map((v, p) => `<td><select data-d="${d}" data-p="${p}" class="${v ? 'on' : ''}" aria-label="${DAYN[d]} الحصة ${p + 1}">${opt(v)}</select></td>`).join('')}</tr>`).join('') + '</tbody>';
+  const dopt = (v) => `<option value=""></option><option value="مراقبة"${v === 'مراقبة' ? ' selected' : ''}>✓</option>` + (v && v !== 'مراقبة' ? `<option value="${esc(v)}" selected>✓*</option>` : '');
+  $('sGrid').innerHTML = `<thead><tr><th></th>${SLOTS.map((p) => (RCS[p] ? `<th class="rc">فسحة</th>` : `<th>${p}</th>`)).join('')}</tr></thead><tbody>` +
+    sDraft.g.map((row, d) => `<tr><th>${DAYN[d].replace(/^ال/, '')}</th>${SLOTS.map((p) => { if (RCS[p]) { const v = sDraft.du[d][p]; return `<td class="rc"><select data-du="${d}" data-s="${p}" class="${v ? 'on' : ''}" aria-label="${DAYN[d]} ${RCS[p]}">${dopt(v)}</select></td>`; } const v = row[p - 1]; return `<td><select data-d="${d}" data-p="${p - 1}" class="${v ? 'on' : ''}" aria-label="${DAYN[d]} الحصة ${p}">${opt(v)}</select></td>`; }).join('')}</tr>`).join('') + '</tbody>';
   const cnt = {}; sDraft.g.forEach((r) => r.forEach((v) => { if (v) cnt[v] = (cnt[v] || 0) + 1; }));
   $('sCount').innerHTML = data.classes.map((c) => { const n = cnt[c.name] || 0, w = c.weekly || 0, ok = w ? n === w : null;
     return `<span class="${ok === true ? 'ok' : ok === false ? 'bad' : ''}"><bdi>${esc(c.name)}</bdi>${c.course ? ' · ' + esc(c.course) : ''} · ${n} ${n === 1 ? 'حصة' : n === 2 ? 'حصتين' : 'حصص'}${w ? ' من ' + w : ''} ${ok === true ? '✓' : ok === false ? '⚠' : ''}</span>`; }).join('');
@@ -837,14 +863,18 @@ function renderSch() {
   const stp = SCH().stopped;
   $('sStop').innerHTML = stp ? `<div class="was">الحصص منتهية من ${esc(dmy(stp))}: التطبيق ما يختار حصص وما ينبهك.</div><button class="btn g" type="button" id="sUnstop">رجّع الحصص</button>`
     : `<button class="btn g" type="button" id="sDoStop">انتهت الحصص (من اليوم)</button><div class="hint">إذا الطلاب وقفوا يجون قبل نهاية الفصل: يوقف اختيار الحصص والتنبيهات.</div>`;
+  const trow = (r, i, j0, lbl) => `<tr><th>الحصة ${i + 1}</th>${[j0, j0 + 1].map((j) => `<td><input type="time" data-i="${i}" data-j="${j}" value="${r[j]}" aria-label="${lbl}: الحصة ${i + 1} ${j % 2 ? 'النهاية' : 'البداية'}"></td>`).join('')}</tr>`;
+  const rrow = (k, j0, lbl) => `<tr class="rc"><th>${RCS[k]}</th>${[j0, j0 + 1].map((j) => `<td><input type="time" data-ri="${k === 'r1' ? 0 : 1}" data-j="${j}" value="${sDraft.rt[k === 'r1' ? 0 : 1][j]}" aria-label="${lbl}: ${RCS[k]} ${j % 2 ? 'النهاية' : 'البداية'}"></td>`).join('')}</tr>`;
   const tt = (j0, lbl) => `<thead><tr><th>${lbl}</th><th>البداية</th><th>النهاية</th></tr></thead><tbody>` +
-    sDraft.t.map((r, i) => `<tr><th>الحصة ${i + 1}</th>${[j0, j0 + 1].map((j) => `<td><input type="time" data-i="${i}" data-j="${j}" value="${r[j]}" aria-label="${lbl}: الحصة ${i + 1} ${j % 2 ? 'النهاية' : 'البداية'}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+    SLOTS.map((p) => (RCS[p] ? rrow(p, j0, lbl) : trow(sDraft.t[p - 1], p - 1, j0, lbl))).join('') + '</tbody>';
   $('sTimes').innerHTML = tt(0, 'التوقيت العادي'); $('sTimesR').innerHTML = tt(2, 'توقيت رمضان');
   $('sPend').hidden = !schq;
 }
 $('vSch').addEventListener('change', (e) => {
   const t = e.target; if (!sDraft) return;
   if (t.dataset.d != null) { sDraft.g[+t.dataset.d][+t.dataset.p] = t.value; t.className = t.value ? 'on' : ''; renderSch(); }
+  else if (t.dataset.du != null) { sDraft.du[+t.dataset.du][t.dataset.s] = t.value; t.className = t.value ? 'on' : ''; }
+  else if (t.dataset.ri != null) sDraft.rt[+t.dataset.ri][+t.dataset.j] = t.value;
   else if (t.dataset.i != null) sDraft.t[+t.dataset.i][+t.dataset.j] = t.value;
   else if (t.id === 'sTs') sDraft.ts = t.value; else if (t.id === 'sTe') sDraft.te = t.value;
   else if (t.id === 'sFrom') sDraft.from = t.value; else if (t.id === 'sRf') sDraft.rFrom = t.value; else if (t.id === 'sRt') sDraft.rTo = t.value;
@@ -856,7 +886,10 @@ $('sSave').addEventListener('click', () => {
   sDraft.t.forEach((r, i) => { if (r[0] && r[1]) normal.push({ p: i + 1, start: r[0], end: r[1] }); if (r[2] && r[3]) ramadan.push({ p: i + 1, start: r[2], end: r[3] }); });
   if ((sDraft.rFrom && !sDraft.rTo) || (!sDraft.rFrom && sDraft.rTo)) { showToast('تواريخ رمضان ناقصة', 'اكتب البداية والنهاية', 'o', false); return; }
   if (sDraft.ts && sDraft.te && sDraft.ts > sDraft.te) { showToast('تواريخ الفصل غلط', 'البداية لازم تكون قبل النهاية', 'o', false); return; }
-  schq = { rows, normal, ramadan, from: sDraft.from, rFrom: sDraft.rFrom, rTo: sDraft.rTo, termStart: sDraft.ts, termEnd: sDraft.te };
+  const duties = []; sDraft.du.forEach((o, d) => ['r1', 'r2'].forEach((k) => { if (o[k]) duties.push({ day: d, slot: k, note: o[k] }); }));
+  const recess = { normal: {}, ramadan: {} };
+  sDraft.rt.forEach((r, i) => { const k = i ? 'r2' : 'r1'; if (r[0] && r[1]) recess.normal[k] = { start: r[0], end: r[1] }; if (r[2] && r[3]) recess.ramadan[k] = { start: r[2], end: r[3] }; });
+  schq = { rows, duties, recess, normal, ramadan, from: sDraft.from, rFrom: sDraft.rFrom, rTo: sDraft.rTo, termStart: sDraft.ts, termEnd: sDraft.te };
   save('bt.schq', schq); sDraft = null;
   showToast('انحفظ الجدول', navigator.onLine ? 'ينرسل للشيت الحين' : 'ينرسل لما يرجع النت', 'g', false);
   renderSch(); renderSync(); sync(); autoPick();
@@ -1106,6 +1139,14 @@ function loadSession() {
   }
   renderAtt();
 }
+function renderCodeVer() {
+  if (!cfg.url || !data.at) return;
+  const v = data.codeVersion || 0, old = v < NEED_CODE;
+  $('codeVer').textContent = 'كود الشيت: ' + (v ? 'نسخة ' + v : 'قديم') + (old ? ' ⚠' : ' ✓');
+  $('codeWarn').hidden = !old;
+  $('codeWarn').innerHTML = old ? '<b>كود Google Sheets قديم.</b> افتح Apps Script، والصق آخر كود أرسلته لك، واحفظ، وبعدها نشر ← إدارة عمليات النشر ← ✏️ ← إصدار جديد. القائمة في الشيت لازم يصير اسمها «متابع السلوك · نسخة ' + NEED_CODE + '».' : '';
+  if (old && !renderCodeVer.told) { renderCodeVer.told = true; showToast('كود الشيت قديم', 'شوف الإعدادات: لازم تحدّث كود Google', 'o', false); }
+}
 function renderAtt() {
   renderMissing();
   const c = classByName(ui.cls);
@@ -1341,6 +1382,7 @@ function renderReport() {
   const mx = top.length ? top[0][1].n : 1;
   const period = rs.length ? 'من ' + dmy(rs[rs.length - 1].date) + ' إلى ' + dmy(rs[0].date) : '';
   $('rBody').innerHTML = `
+    <div class="mhead"><img src="./emblem.png" alt="شعار مملكة البحرين"><div><b>مملكة البحرين</b><b>وزارة التربية والتعليم</b><span>${esc(cfg.school || SCHOOL0)}</span></div><div class="mdate">التاريخ: ${esc(new Date().toLocaleDateString('ar-BH-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }))}</div></div>
     <div class="ph"><div><h2>تقرير سلوك الطالب</h2><div class="hint">${esc(cfg.school || '')}${cfg.school ? ' · ' : ''}مادة الرياضيات ${period ? '· الفترة ' + esc(period) : ''}</div></div><div class="hint">${esc(cfg.teacher || '')}</div></div>
     <div class="rcols">
       <div class="rp">
@@ -1353,7 +1395,8 @@ function renderReport() {
         <div class="card"><h2>كل التسجيلات</h2>${rs.length ? rs.map((r) => `<div class="li"><span class="p ${r.type === 'سلبي' ? 'o' : 'g'}">${sgn(Number(r.pts) || 0)}</span><div class="w"><b>${esc(r.beh)}</b><span>${esc(r.note || 'بدون ملاحظة')}</span></div><div class="d">${esc(dmy(r.date))}${r.time ? '<div>' + esc(r.time) + '</div>' : ''}${r.pending ? '<div class="wait">بانتظار الإرسال</div>' : ''}</div></div>`).join('') : '<div class="hint">ما فيه تسجيل بعد.</div>'}</div>
       </div>
     </div>
-    <div class="sig"><div><span>توقيع المعلم${cfg.teacher ? ': ' + esc(cfg.teacher) : ''}</span><i></i></div><div><span>توقيع ولي الأمر</span><i></i></div></div>
+    <div class="sig"><div><span>توقيع المعلم</span><i></i></div><div><span>توقيع ولي الأمر</span><i></i></div></div>
+    <div class="tfoot">معلم المادة: <b>${esc(cfg.teacher || TEACHER0)}</b></div>
     <button class="btn y noprint" type="button" id="print">طباعة تقرير ولي الأمر (PDF)</button>`;
   drawChart(st.rs);
   renderAttReport(c, s);
@@ -1488,6 +1531,7 @@ function renderAll() {
   if (ui.view === 'vRnd') renderRnd();
   if (ui.view === 'vObs') renderObs();
   if (ui.view === 'vSch') renderSch();
+  renderCodeVer();
   if (ui.view === 'vRep') renderReport();
   if (ui.view === 'vSet') { renderSettings(); renderLook(); }
 }

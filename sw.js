@@ -1,6 +1,6 @@
 /* متابع السلوك: يخلي التطبيق يفتح بدون نت، ويجيب آخر نسخة لما يكون فيه نت */
-const CACHE = 'bt-v19';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'bt-v23';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './emblem.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
