@@ -375,6 +375,10 @@ body.cmp #vRnd{gap:8px}
 .dcmp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft);text-align:center}
 .gd{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
 .dcmp i.ar{font-style:normal;font-weight:800}.dcmp .up{color:var(--grn)}.dcmp .dn{color:var(--org)}.dcmp b{font-weight:800}
+.sumc{display:none}.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stb h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.stb table{width:100%;border-collapse:collapse;font-size:13.5px}.stb th{background:var(--pale);color:var(--ink);font-weight:800;padding:6px;text-align:start}.stb th+th,.stb td+td{text-align:center;width:64px}
+.stb td{padding:6px;border-bottom:1px solid var(--line)}.stb tr.g td:last-child{color:var(--grn);font-weight:800}.stb tr.o td:last-child{color:var(--org);font-weight:800}.stb tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rfc{display:inline-flex;gap:4px}.rfc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}.rfc button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .dtag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.dtag.b{background:#E1F5EE;color:#085041}.dtag.a{background:#E6F1FB;color:#0C447C}
 @media(min-width:900px){.rcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
@@ -432,7 +436,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 26 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 27 · <span id="codeVer">كود الشيت: —</span></div>
       <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
@@ -507,7 +511,10 @@ body.cmp #vRnd{gap:8px}
   .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:6px}
   .ph h2{font-size:26px;color:var(--navy);margin:0}
   .card,.met,.who{break-inside:avoid}
-  .dgrid{grid-template-columns:1fr 1fr!important}.dln span[contenteditable]{background:none!important}
+  .dgrid{grid-template-columns:1fr 1fr!important}
+  body.pshort .sumc{display:block}body.pshort .rcols{display:none!important}
+  body.pshort .dcard{padding:10px}body.pshort .gauge{max-width:190px}body.pshort .dch b{font-size:15px}body.pshort .dln{font-size:13px;margin-top:5px}
+  body.pshort .mhead{padding-bottom:6px;margin-bottom:6px}body.pshort .sig{margin-top:14px}.dln span[contenteditable]{background:none!important}
   .who{background:#fff;color:var(--ink);border:1px solid var(--line)}.who p{color:var(--soft)}
   .met.d{background:#fff;color:var(--navy);border-color:var(--line)}.met.d span{color:var(--soft)}
   .sig{display:grid!important}
@@ -1395,6 +1402,18 @@ function gauge(v, lbl) {
   const dot = v ? `<circle cx="${GA[v][0]}" cy="${GA[v][1]}" r="7" fill="#fff" stroke="${GON[v]}" stroke-width="3"/>` : '';
   return `<svg class="gauge" viewBox="0 -2 200 112" role="img" aria-label="${esc(lbl)}: ${v ? v + ' من 4، ' + LV[v] : 'ما فيه درجة'}">${segs}${dot}<text x="100" y="84" font-size="40" font-weight="800" fill="${v ? GTX[v] : '#999'}" text-anchor="middle" font-family="Tajawal">${v || '—'}<tspan font-size="15" fill="#8A94A6" dx="2">/4</tspan></text><text x="100" y="104" font-size="13" font-weight="700" fill="${v ? GON[v] : '#999'}" text-anchor="middle" font-family="Tajawal">${v ? LV[v] : ''}</text></svg>`;
 }
+function sumCard(rs, bm, c, s, isMv) {
+  const k = stuKey(isMv ? s.from : c.name, s);
+  const at = allAttendance().filter((r) => (r.id || (r.cls + '|' + r.name)) === k);
+  const n = at.length, ab = at.filter((r) => r.status === 'غائب').length, la = at.filter((r) => r.status === 'متأخر').length;
+  const tbl = (d) => {
+    const m = {}; rs.filter((r) => domOf(r, bm) === d).forEach((r) => { const x = m[r.beh] || (m[r.beh] = { n: 0, pts: 0, type: r.type }); x.n++; x.pts += Number(r.pts) || 0; });
+    const rows = Object.entries(m).sort((a, b) => (a[1].type === b[1].type ? b[1].n - a[1].n : a[1].type === 'إيجابي' ? -1 : 1));
+    const tot = rows.reduce((t, [, x]) => t + x.pts, 0);
+    return `<div class="stb"><h3>${d === DOMS[0] ? 'سلوك الطالب' : 'الأداء الأكاديمي'}</h3>${rows.length ? `<table><thead><tr><th>التصرف</th><th>كم مرة</th><th>النقاط</th></tr></thead><tbody>${rows.map(([b, x]) => `<tr class="${x.type === 'سلبي' ? 'o' : 'g'}"><td>${esc(b)}</td><td>${times2(x.n)}</td><td><bdi>${sgn(x.pts)}</bdi></td></tr>`).join('')}</tbody><tfoot><tr><td>المجموع</td><td>${rows.reduce((t, [, x]) => t + x.n, 0)}</td><td><bdi>${sgn(tot)}</bdi></td></tr></tfoot></table>` : '<p class="hint">ما فيه تسجيلات</p>'}</div>`;
+  };
+  return `<div class="card sumc"><div class="hd"><h2>ملخص التصرفات خلال الفصل</h2><span class="hint">${n ? 'الحضور ' + Math.round(((n - ab) / n) * 100) + '% · غياب ' + ab + ' · تأخير ' + la : ''}</span></div><div class="sgrid">${tbl(DOMS[0])}${tbl(DOMS[1])}</div></div>`;
+}
 const times2 = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n + ' مرات');
 function domainCards(c, s, isMv) {
   // الوقفة الحالية: اللي فيها اليوم، وإلا آخر وقفة بدأت، وإلا الفصل كامل
@@ -1456,6 +1475,7 @@ function renderReport() {
     <div class="ph"><div><h2>تقرير الطالب: السلوك والأداء</h2><div class="hint">${esc(cfg.school || '')}${cfg.school ? ' · ' : ''}مادة الرياضيات ${period ? '· الفترة ' + esc(period) : ''}</div></div><div class="hint">${esc(cfg.teacher || '')}</div></div>
     <div class="who"><div class="av">${esc(s.name.slice(0, 1))}</div><div><h3>${esc(s.name)}</h3><p>صف ${esc(s.from || c.name)}${s.id ? ' · الرقم الأكاديمي ' + esc(s.id) : ''}${isMv ? '<br><b class="mvd">منقول' + (s.date ? ' بتاريخ ' + esc(dmy(s.date)) : '') + (s.to ? ' إلى ' + esc(s.to) : '') + '</b>' : ''}</p></div><span class="pill n">${esc(dm.label)}</span></div>
     <div class="dgrid">${dm.cards}</div>
+    ${sumCard(st.rs, bm, c, s, isMv)}
     <div class="rcols">
       <div class="rp">
         <div class="card"><div class="hd"><h2>كل التسجيلات</h2><span class="rfc noprint" role="group" aria-label="فلترة التسجيلات">${[['all', 'الكل'], ['beh', 'السلوك'], ['acad', 'الأكاديمي']].map(([k, t]) => `<button type="button" data-rf="${k}" aria-pressed="${rF === k}">${t}</button>`).join('')}</span></div>${rsF.length ? rsF.map((r) => { const ac = domOf(r, bm) === DOMS[1]; return `<div class="li"><span class="dtag ${ac ? 'a' : 'b'}">${ac ? 'أكاديمي' : 'سلوك'}</span><span class="p ${r.type === 'سلبي' ? 'o' : 'g'}">${sgn(Number(r.pts) || 0)}</span><div class="w"><b>${esc(r.beh)}</b><span>${esc(r.note || 'بدون ملاحظة')}</span></div><div class="d">${esc(dmy(r.date))}${r.time ? '<br>' + esc(r.time) : ''}</div></div>`; }).join('') : '<div class="hint">ما فيه تسجيلات</div>'}</div>
@@ -1464,7 +1484,7 @@ function renderReport() {
     </div>
     <div class="sig"><div><span>توقيع المعلم</span><i></i></div><div><span>توقيع ولي الأمر</span><i></i></div></div>
     <div class="tfoot">معلم المادة: <b>${esc(cfg.teacher || TEACHER0)}</b></div>
-    <button class="btn y noprint" type="button" id="print">طباعة تقرير ولي الأمر (PDF)</button>`;
+    <div class="pbtns noprint"><button class="btn y" type="button" data-pm="s">طباعة مختصرة (صفحة وحدة)</button><button class="btn g" type="button" data-pm="d">طباعة مفصّلة (كل التسجيلات)</button></div>`;
   renderAttReport(isMv ? { name: s.from } : c, s);
 }
 function renderAttReport(c, s) {
@@ -1513,7 +1533,7 @@ function drawChart(rs) {
 $('rBody').addEventListener('click', (e) => { const b = e.target.closest('[data-rf]'); if (b) { rF = b.dataset.rf; renderReport(); } });
 $('rCls').addEventListener('change', (e) => { ui.rCls = e.target.value; ui.rStu = ''; save(K.ui, ui); renderReport(); });
 $('rStu').addEventListener('change', (e) => { ui.rStu = e.target.value; save(K.ui, ui); renderReport(); });
-$('rBody').addEventListener('click', (e) => { if (e.target.id === 'print') window.print(); const b = e.target.closest('.ok'); if (b) markDone(b.dataset.u); });
+$('rBody').addEventListener('click', (e) => { const pm = e.target.closest('[data-pm]'); if (pm) { document.body.classList.toggle('pshort', pm.dataset.pm === 's'); window.print(); } const b = e.target.closest('.ok'); if (b) markDone(b.dataset.u); });
 const ro = new ResizeObserver(() => { if (ui.view === 'vRep') drawChart(statsFor(ui.rStu).rs); });
 ro.observe($('rBody'));
 
@@ -1609,6 +1629,7 @@ autoPick();
 sync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+window.addEventListener('afterprint', () => document.body.classList.remove('pshort'));
 </script>
 </body>
 </html>
