@@ -229,6 +229,7 @@ body.cmp #vRnd{gap:8px}
 .tc.now{background:var(--navy);border-color:var(--navy);color:#fff}.tc.now small{color:#D6ECF6}
 .sg th.rc{color:#8A6A10;font-size:10.5px}.sg td.rc select{background:#FFF8E6;border-style:dashed;border-color:#D9B860}.sg td.rc select.on{background:#F5C542;border-style:solid;border-color:#B8860B;color:#4A3500}
 .pt2 tr.rc th{color:#8A6A10}.pt2 tr.rc input{background:#FFF8E6}
+.mvd{color:#9A4A00;font-size:13px}
 .tc.duty{background:#FFF3D1;border-color:#E0B84A;color:#5A4300}.tc.duty.now{background:#B8860B;border-color:#B8860B;color:#fff}
 .miss{border:1.5px solid var(--org)}.miss h2{color:var(--orgT)}.miss .fol{flex-wrap:wrap}.miss .w{flex:1 1 100%}.miss .fb{width:100%}.miss .fb button{flex:1}
 .nav button.dot{position:relative}.nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--org);border:2px solid #fff}.nok{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--org);background:#fff;color:var(--orgT);font-weight:800}
@@ -418,7 +419,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 23 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 24 · <span id="codeVer">كود الشيت: —</span></div>
       <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
@@ -576,7 +577,7 @@ async function fetchData() {
   const res = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token), { signal: timeout(20000) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.error || 'ما قدرت أقرأ البيانات.');
-  data = { classes: j.classes || [], behaviors: j.behaviors || [], records: j.records || [], attendance: j.attendance || [], obs: j.obs || { waqfat: null, overrides: [] }, schedule: j.schedule || null, codeVersion: j.codeVersion || 0, thresholds: j.thresholds || { good: 3, bad: 0 }, at: j.at || new Date().toISOString() };
+  data = { moved: j.moved || [], classes: j.classes || [], behaviors: j.behaviors || [], records: j.records || [], attendance: j.attendance || [], obs: j.obs || { waqfat: null, overrides: [] }, schedule: j.schedule || null, codeVersion: j.codeVersion || 0, thresholds: j.thresholds || { good: 3, bad: 0 }, at: j.at || new Date().toISOString() };
   save(K.data, data);
   setTimeout(autoPick, 0);
 }
@@ -1363,13 +1364,16 @@ $('wSave').addEventListener('click', () => {
 
 /* ---------- التقرير ---------- */
 function opt(v, label, on) { return `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(label)}</option>`; }
+const MOVED = 'المنقولين';
 function renderReport() {
-  const names = data.classes.map((c) => c.name);
+  const mv = data.moved || [];
+  const names = data.classes.map((c) => c.name).concat(mv.length ? [MOVED] : []);
   if (!names.includes(ui.rCls)) ui.rCls = ui.cls || names[0] || '';
   $('rCls').innerHTML = names.map((n) => opt(n, n, n === ui.rCls)).join('');
-  const c = classByName(ui.rCls);
+  const isMv = ui.rCls === MOVED;
+  const c = isMv ? { name: MOVED, students: mv } : classByName(ui.rCls);
   const studs = c ? c.students : [];
-  const keys = studs.map((s) => s.id || (c.name + '|' + s.name));
+  const keys = studs.map((s) => s.id || ((s.from || c.name) + '|' + s.name));
   if (!keys.includes(ui.rStu)) ui.rStu = keys[0] || '';
   $('rStu').innerHTML = studs.map((s, i) => opt(keys[i], s.name, keys[i] === ui.rStu)).join('');
   const s = studs[keys.indexOf(ui.rStu)];
@@ -1386,7 +1390,7 @@ function renderReport() {
     <div class="ph"><div><h2>تقرير سلوك الطالب</h2><div class="hint">${esc(cfg.school || '')}${cfg.school ? ' · ' : ''}مادة الرياضيات ${period ? '· الفترة ' + esc(period) : ''}</div></div><div class="hint">${esc(cfg.teacher || '')}</div></div>
     <div class="rcols">
       <div class="rp">
-        <div class="who"><div class="av">${esc(s.name.slice(0, 1))}</div><div><h3>${esc(s.name)}</h3><p>صف ${esc(c.name)}${s.id ? ' · الرقم الأكاديمي ' + esc(s.id) : ''}</p></div><span class="pill ${st.status[1]}">${st.status[0]}</span></div>
+        <div class="who"><div class="av">${esc(s.name.slice(0, 1))}</div><div><h3>${esc(s.name)}</h3><p>صف ${esc(s.from || c.name)}${s.id ? ' · الرقم الأكاديمي ' + esc(s.id) : ''}${isMv ? '<br><b class="mvd">منقول' + (s.date ? ' بتاريخ ' + esc(dmy(s.date)) : '') + (s.to ? ' إلى ' + esc(s.to) : '') + '</b>' : ''}</p></div><span class="pill ${st.status[1]}">${st.status[0]}</span></div>
         <div class="mets"><div class="met"><b style="color:var(--grn)">${st.pos}</b><span>سلوك إيجابي</span></div><div class="met"><b style="color:var(--org)">${st.neg}</b><span>سلوك سلبي</span></div><div class="met d"><b>${sgn(st.pts)}</b><span>مجموع النقاط</span></div></div>
         <div class="card"><div class="hd"><h2>تطوّر النقاط أسبوعيًا</h2><span class="hint" id="trend"></span></div><div class="fig"><svg id="chart" role="img" aria-label="مجموع النقاط التراكمي أسبوعيًا"></svg></div></div>
       </div>
@@ -1399,7 +1403,7 @@ function renderReport() {
     <div class="tfoot">معلم المادة: <b>${esc(cfg.teacher || TEACHER0)}</b></div>
     <button class="btn y noprint" type="button" id="print">طباعة تقرير ولي الأمر (PDF)</button>`;
   drawChart(st.rs);
-  renderAttReport(c, s);
+  renderAttReport(isMv ? { name: s.from } : c, s);
 }
 function renderAttReport(c, s) {
   const k = stuKey(c.name, s);
