@@ -327,7 +327,7 @@ body.cmp #vRnd{gap:8px}
       </div>
       <div class="wbtns"><button class="btn g" type="button" id="wSave">حفظ التواريخ</button><button class="btn g" type="button" id="wSug" hidden>اقترح من بداية الفصل</button></div>
     </div>
-    <div class="oseg" id="oSeg" role="group" aria-label="العرض"><button type="button" data-o="1">وقفة 1</button><button type="button" data-o="2">وقفة 2</button><button type="button" data-o="t">جدول الوزارة</button><button type="button" data-o="g">الدرجات</button></div>
+    <div class="oseg" id="oSeg" role="group" aria-label="العرض"><button type="button" data-o="1">وقفة 1</button><button type="button" data-o="2">وقفة 2</button><button type="button" data-o="g">الدرجات</button></div>
     <div class="legend2" id="oLeg"><span><b>سلوك الطالب:</b> يبدأ من 4. ولا سلبي ← 4، وسالب 1 أو 2 ← 3، وسالب 3 إلى 5 ← 2، وسالب 6 أو أكثر ← 1. والإيجابي يعوّض.</span><span><b>الأداء الأكاديمي:</b> في النظام المبسّط مثل السلوك يبدأ من 4. وفي النظام الكامل من نسبة التسليم في الجولات: 85% فأكثر ← 4، و60% ← 3، و35% ← 2، وأقل ← 1.</span><span>تقدر تغيّر أي تقدير، والمعدّل يتلوّن بإطار أصفر.</span></div>
     <div id="oBody" class="sec"></div>
   </section>
@@ -442,7 +442,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 33 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 35 · <span id="codeVer">كود الشيت: —</span></div>
       <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
@@ -1330,7 +1330,7 @@ function renderObs() {
   $('oLeg').hidden = oView === 't' || oView === 'g';
   const c = classByName(ui.cls);
   if (!c) { $('oBody').innerHTML = '<div class="empty"><b>ما فيه صفوف بعد</b>أضف صفوفك وطلابك في ملف Google Sheets.</div>'; return; }
-  if (oView === 't') return renderObsTable(c);
+  if (oView === 't') oView = 'g'; // «جدول الوزارة» انشال: صار داخل «الدرجات»
   if (oView === 'g') return renderGrades(c);
   const w = +oView, rows = obsFor(c, w);
   if (rows && ui.op !== 'detail') return renderPulse(c, w, rows);
@@ -1358,14 +1358,14 @@ function renderPulse(c, w, rows) {
     ${list.length ? `<div class="pgrid">${list.map((r) => { const [b, a] = fin(r), need = b <= 2 || a <= 2 || r.abAlert;
       return `<button type="button" class="pt${need ? ' need' : ''}" data-no="${r.no}" aria-label="${esc(r.s.name)}: سلوك ${b}، أكاديمي ${a}${r.abAlert ? '، غياب متكرر' : ''}"><span class="pn">${r.no}. ${esc(r.s.name)}</span><span class="pp"><i class="q${b}">سلوك ${b}</i><i class="q${a}">أكاديمي ${a}</i></span>${r.abAlert ? `<small>غاب ${r.ab} من ${r.sess}</small>` : ''}</button>`; }).join('')}</div>` : '<div class="empty">ما فيه أحد هني 👍</div>'}
     <div class="plg"><span><i class="q4"></i>4</span><span><i class="q3"></i>3</span><span><i class="q2"></i>2</span><span><i class="q1"></i>1</span><span>اضغط على الطالب تفتح تفاصيله وتعدّل درجته</span></div>
-    <div class="pcopy"><div><b>جاهز لجدول الوزارة</b><span>انسخ الدرجات والصقها مباشرة</span></div><button class="btn" type="button" id="pCopy">جدول الوزارة</button></div>`;
+    <div class="pcopy"><div><b>جاهز لكشف الوزارة</b><span>انسخ الدرجات من صفحة الدرجات والصقها مباشرة</span></div><button class="btn" type="button" id="pCopy">الدرجات</button></div>`;
 }
 $('oBody').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.op) { ui.op = b.dataset.op; save(K.ui, ui); renderObs(); return; }
   if (b.dataset.of) { oF = b.dataset.of; renderObs(); return; }
   if (b.classList.contains('pt')) { ui.op = 'detail'; save(K.ui, ui); renderObs(); const el = $('or-' + b.dataset.no); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } return; }
-  if (b.id === 'pCopy') { oView = 't'; renderObs(); }
+  if (b.id === 'pCopy') { oView = 'g'; renderObs(); }
 });
 function renderObsTable(c) {
   const a = obsFor(c, 1), b = obsFor(c, 2);
@@ -1432,14 +1432,22 @@ function renderGrades(c) {
     <tbody>${rows.map((r) => `<tr id="gr-${r.i}"><td>${r.i + 1}</td><td class="n">${esc(r.s.name)}</td>${osel(r, 1, 0)}${osel(r, 1, 1)}${osel(r, 2, 0)}${osel(r, 2, 1)}<td>${d(r.o16)}</td><td class="cv" data-c="o15">${d(r.o15)}</td>${['f1', 'f2', 'f3'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="f20">${d(r.f20)}</td>${['t1', 't2', 't3'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="t15">${d(r.t15)}</td>${['x1', 'x2'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="w">${d(r.w)}</td><td class="g40" data-c="g40">${d(r.g40)}</td></tr>`).join('')}</tbody></table></div>
     <div class="gerr" id="gErr" aria-live="polite"></div>
     <h3 class="gh3">نسخ للصق في كشف الوزارة</h3>
-    <div class="hint">الصق كل مجموعة في أعمدتها بالترتيب، عشان ما تمسح معادلات الكشف. ترتيب الطلاب هني حسب الرقم الأكاديمي، فتأكد إنه نفس ترتيب كشف الوزارة.</div>
-    <div class="pick gcp"><button class="btn" type="button" data-gc="o">الملاحظة المنظمة (D إلى G)</button><button class="btn" type="button" data-gc="f">ملف الأعمال (J إلى L)</button><button class="btn" type="button" data-gc="t">المهمة (O إلى Q)</button><button class="btn" type="button" data-gc="x">الاختبارات (T و U)</button></div>
+    <div class="hint">اضغط على أول خانة للطالب الأول في المجموعة في كشف الوزارة، والصق. ترتيب الطلاب هني حسب الرقم الأكاديمي، فتأكد إنه نفس ترتيب كشف الوزارة.</div>
+    <div class="pick gcp"><button class="btn" type="button" data-gc="o">الملاحظة المنظمة (D إلى G)</button><button class="btn" type="button" data-gc="f">ملف الأعمال (J إلى L)</button><button class="btn" type="button" data-gc="t">المهمة (O إلى Q)</button><button class="btn" type="button" data-gc="tx">المهمة والاختبارات (O إلى U)</button><button class="btn y" type="button" data-gc="all">الكل (D إلى U)</button></div>
+    <div class="hint">«المهمة والاختبارات» و«الكل» فيهم أعمدة معادلات الكشف (المجموع والمستحقة). البرنامج يحط فيها نفس الأرقام اللي تطلّعها معادلات الوزارة، فالنتيجة ما تتغيّر. بس إذا عدّلت درجة بعدين في ملف الوزارة نفسه، انسخ والصق مرة ثانية.</div>
     <h3 class="gh3">طباعة</h3>
     <div class="pick gcp"><button class="btn y" type="button" data-gp="full">الكشف الكامل (بالعرض)</button><button class="btn g" type="button" data-gp="tx">المهمة والاختبارات و«من 40» (بالطول)</button><button class="btn g" type="button" data-gp="blank">كشف رصد فاضي (بالطول)</button></div>`;
 }
 function gradeCopy(c, k) {
-  const rows = gradeRows(c);
-  const cols = { o: (r) => (r.ob || ['', '', '', '']), f: (r) => ['f1', 'f2', 'f3'].map((f) => (r.v[f] !== undefined ? r.v[f] : '')), t: (r) => ['t1', 't2', 't3'].map((f) => (r.v[f] !== undefined ? r.v[f] : '')), x: (r) => ['x1', 'x2'].map((f) => (r.v[f] !== undefined ? r.v[f] : '')) }[k];
+  // نفس أعمدة كشف الوزارة: D-G ملاحظة · H مجموع · I مستحقة · J-L ملف · M مجموع · N مستحقة · O-Q مهمة · R مجموع · S مستحقة · T-U اختبارات
+  const rows = gradeRows(c), e = (x) => (x == null ? '' : String(+(+x).toFixed(10)));
+  const g = (r, fs) => fs.map((f) => e(r.v[f]));
+  const O = (r) => (r.ob || ['', '', '', '']).map(e), F = (r) => g(r, ['f1', 'f2', 'f3']), T = (r) => g(r, ['t1', 't2', 't3']), X = (r) => g(r, ['x1', 'x2']);
+  const cols = {
+    o: O, f: F, t: T, x: X,
+    tx: (r) => [...T(r), e(r.t12), e(r.t15), ...X(r)],
+    all: (r) => [...O(r), e(r.o16), e(r.o15), ...F(r), e(r.f12), e(r.f20), ...T(r), e(r.t12), e(r.t15), ...X(r)],
+  }[k];
   return rows.map((r) => cols(r).join('\t')).join('\n');
 }
 function gradePrint(c, mode) {
