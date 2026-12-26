@@ -379,10 +379,12 @@ body.cmp #vRnd{gap:8px}
 .stb table{width:100%;border-collapse:collapse;font-size:13.5px}.stb th{background:var(--pale);color:var(--ink);font-weight:800;padding:6px;text-align:start}.stb th+th,.stb td+td{text-align:center;width:64px}
 .stb td{padding:6px;border-bottom:1px solid var(--line)}.stb tr.g td:last-child{color:var(--grn);font-weight:800}.stb tr.o td:last-child{color:var(--org);font-weight:800}.stb tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none}
 .pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gtab td.go{padding:2px}.gtab td.go select{width:52px;height:34px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:800;font-size:14px;text-align:center;cursor:pointer}
+.gtab td.go select.q4{background:var(--navy);color:#fff}.gtab td.go select.q3{background:#A9D3E8;color:#06415E}.gtab td.go select.q2{background:#F6B79F;color:#5A1C07}.gtab td.go select.q1{background:var(--org);color:#fff}.gtab td.go select.ov{outline:2px dashed #B8860B;outline-offset:1px}
 .gtab td.gi{padding:2px}.gtab input{width:46px;height:34px;text-align:center;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:800;font-size:15px;background:#FFFBEA}
 .gtab input{background:#fff}.gtab input:not(:placeholder-shown){background:#FFFBEA}.gtab input.pend{border-color:#E0B84A}.gtab input.bad{border-color:var(--org);background:#FFE9E0}.gtab td.cv{color:var(--soft);font-weight:700}.gtab .g40,.gtab td.g40{background:var(--navy);color:#fff;font-weight:800}.gm{color:#B5BDC9}
 .gtab th{font-size:11.5px}.gerr{color:var(--org);font-weight:700;min-height:20px;margin:6px 0}.gh3{font-size:15px;margin:14px 0 4px;color:var(--ink)}.gcp{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
-#gPrint{display:none}
+#gPrint{display:none}.gfill{margin:8px 0}
 .rfc{display:inline-flex;gap:4px}.rfc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}.rfc button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .dtag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.dtag.b{background:#E1F5EE;color:#085041}.dtag.a{background:#E6F1FB;color:#0C447C}
 @media(min-width:900px){.rcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
@@ -440,7 +442,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 30 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 33 · <span id="codeVer">كود الشيت: —</span></div>
       <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
@@ -517,7 +519,7 @@ body.cmp #vRnd{gap:8px}
   #gPrint table{width:100%;border-collapse:collapse}#gPrint th,#gPrint td{border:1px solid #9aa7b5;padding:3px 2px;text-align:center}
   #gPrint thead th{background:#E8F2F8!important;color:#06415E;font-weight:800;font-size:10.5px}#gPrint td{font-size:11.5px}#gPrint td.n{text-align:right;white-space:nowrap;padding-right:5px}
   #gPrint td.cv{background:#F4F6F8!important;color:#444}#gPrint td.tt{font-weight:800}#gPrint .g40{background:#0077A8!important;color:#fff!important;font-weight:800;font-size:13px}
-  #gPrint table.tx td{height:20px;font-size:12.5px}#gPrint table.tx td.e{font-weight:800}#gPrint table.tx td.nt{width:120px}
+  #gPrint table.tx td{height:21px;font-size:13px}#gPrint table.tx th:nth-child(n+4),#gPrint table.tx td:nth-child(n+4){width:16%}#gPrint table.tx td.e{font-weight:800}#gPrint table.tx td.nt{width:120px}
   .gpf{display:flex;justify-content:space-between;margin-top:12px;font-size:12.5px}.gpf div{width:30%}.gpf i{display:block;border-bottom:1px solid #777;height:24px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{size:A4;margin:14mm}
@@ -1410,17 +1412,24 @@ function gradeRows(c) {
     const done = [o15, f20, t15, x50].every((x) => x != null);
     const w = done ? o15 + f20 + t15 + x50 : null;
     const g40 = w == null ? null : Math.round(+(w * 0.8).toFixed(6)) / 2; // MROUND(W/2.5, 0.5)
-    return { s, i, v, ob, o16, o15, f12, f20, t12, t15, x50, w, g40 };
+    return { s, i, v, ob, o16, o15, f12, f20, t12, t15, x50, w, g40, r1, r2 };
   });
 }
 function renderGrades(c) {
   const rows = gradeRows(c), d = (x) => (x == null ? '<span class="gm">—</span>' : nf(x));
+  // درجات الملاحظة تنتقل من الوقفتين، وتقدر تعدّلها هني (نفس التعديل اللي في صفحة الوقفة)
+  const osel = (r, w, di) => {
+    const row = w === 1 ? r.r1 : r.r2; if (!row) return '<td class="go"><span class="gm">—</span></td>';
+    const x = row.doms[di];
+    return `<td class="go"><select class="q${x.val}${x.over ? ' ov' : ''}" data-ok="${esc(x.okey)}" data-k="${esc(row.k)}" data-d="${x.d}" data-w="${w}" aria-label="${esc(r.s.name)}: وقفة ${w} ${x.d}"><option value=""${x.over ? '' : ' selected'}>${x.auto}</option>${[4, 3, 2, 1].map((v) => `<option value="${v}"${x.over && x.val === v ? ' selected' : ''}>${v}✎</option>`).join('')}</select></td>`;
+  };
   const inp = (r, f) => { const t = f[0] === 'x'; return `<td class="gi"><input type="text" inputmode="decimal" data-gs="${r.i}" data-gf="${f}" value="${r.v[f] !== undefined ? nf(r.v[f]) : ''}" aria-label="${esc(r.s.name)}: ${GL[f]}" placeholder="" class="${gq[stuKey(c.name, r.s) + '|' + f] ? 'pend' : ''}"></td>`; };
-  $('oBody').innerHTML = `<div class="hint">ملف الأعمال والمهمة: كل بند من 1 إلى 4. الاختبارات من 25. الملاحظة المنظمة تنحسب من الوقفتين. وتحويل البنود وأعمال الطالب من 40 بنفس معادلات كشف الوزارة.</div>
+  $('oBody').innerHTML = `<div class="hint">ملف الأعمال والمهمة: كل بند من 1 إلى 4. الاختبارات من 25. درجات الملاحظة تنتقل من الوقفتين، وتقدر تغيّرها من هني (اللي عليها ✎ معدّلة بيدك، والتعديل يطلع في صفحة الوقفة بعد). وتحويل البنود وأعمال الطالب من 40 بنفس معادلات كشف الوزارة.</div>
+    <div class="pick gcp gfill"><button class="btn" type="button" data-gfill="f">عبّي ملف الأعمال 4 للكل</button><button class="btn" type="button" data-gfill="t">عبّي المهمة 4 للكل</button></div>
     <div class="oscroll"><table class="otab gtab"><thead>
-    <tr><th rowspan="2">م</th><th rowspan="2">اسم الطالب</th><th colspan="2">الملاحظة المنظمة</th><th colspan="4">ملف أعمال الطالب</th><th colspan="4">المهمة</th><th colspan="2">الاختبارات</th><th rowspan="2">المجموع<br>من 100</th><th rowspan="2" class="g40">أعمال الطالب<br>من 40</th></tr>
-    <tr><th>من 16</th><th>من 15</th><th>${GL.f1}</th><th>${GL.f2}</th><th>${GL.f3}</th><th>من 20</th><th>${GL.t1}</th><th>${GL.t2}</th><th>${GL.t3}</th><th>من 15</th><th>${GL.x1}</th><th>${GL.x2}</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr id="gr-${r.i}"><td>${r.i + 1}</td><td class="n">${esc(r.s.name)}</td><td>${d(r.o16)}</td><td class="cv" data-c="o15">${d(r.o15)}</td>${['f1', 'f2', 'f3'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="f20">${d(r.f20)}</td>${['t1', 't2', 't3'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="t15">${d(r.t15)}</td>${['x1', 'x2'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="w">${d(r.w)}</td><td class="g40" data-c="g40">${d(r.g40)}</td></tr>`).join('')}</tbody></table></div>
+    <tr><th rowspan="2">م</th><th rowspan="2">اسم الطالب</th><th colspan="6">الملاحظة المنظمة</th><th colspan="4">ملف أعمال الطالب</th><th colspan="4">المهمة</th><th colspan="2">الاختبارات</th><th rowspan="2">المجموع<br>من 100</th><th rowspan="2" class="g40">أعمال الطالب<br>من 40</th></tr>
+    <tr><th>و1 سلوك</th><th>و1 أكاديمي</th><th>و2 سلوك</th><th>و2 أكاديمي</th><th>من 16</th><th>من 15</th><th>${GL.f1}</th><th>${GL.f2}</th><th>${GL.f3}</th><th>من 20</th><th>${GL.t1}</th><th>${GL.t2}</th><th>${GL.t3}</th><th>من 15</th><th>${GL.x1}</th><th>${GL.x2}</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr id="gr-${r.i}"><td>${r.i + 1}</td><td class="n">${esc(r.s.name)}</td>${osel(r, 1, 0)}${osel(r, 1, 1)}${osel(r, 2, 0)}${osel(r, 2, 1)}<td>${d(r.o16)}</td><td class="cv" data-c="o15">${d(r.o15)}</td>${['f1', 'f2', 'f3'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="f20">${d(r.f20)}</td>${['t1', 't2', 't3'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="t15">${d(r.t15)}</td>${['x1', 'x2'].map((f) => inp(r, f)).join('')}<td class="cv" data-c="w">${d(r.w)}</td><td class="g40" data-c="g40">${d(r.g40)}</td></tr>`).join('')}</tbody></table></div>
     <div class="gerr" id="gErr" aria-live="polite"></div>
     <h3 class="gh3">نسخ للصق في كشف الوزارة</h3>
     <div class="hint">الصق كل مجموعة في أعمدتها بالترتيب، عشان ما تمسح معادلات الكشف. ترتيب الطلاب هني حسب الرقم الأكاديمي، فتأكد إنه نفس ترتيب كشف الوزارة.</div>
@@ -1446,7 +1455,7 @@ function gradePrint(c, mode) {
       <tr><th>سلوك</th><th>أكاديمي</th><th>سلوك</th><th>أكاديمي</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r.i + 1}</td><td>${esc(r.s.id || '')}</td><td class="n">${esc(r.s.name)}</td>${(r.ob || ['', '', '', '']).map((x) => `<td>${x}</td>`).join('')}<td>${d(r.o16)}</td><td class="cv">${d(r.o15)}</td>${['f1', 'f2', 'f3'].map((f) => `<td>${d(r.v[f])}</td>`).join('')}<td>${d(r.f12)}</td><td class="cv">${d(r.f20)}</td>${['t1', 't2', 't3'].map((f) => `<td>${d(r.v[f])}</td>`).join('')}<td>${d(r.t12)}</td><td class="cv">${d(r.t15)}</td><td>${d(r.v.x1)}</td><td>${d(r.v.x2)}</td><td class="cv">${d(r.x50)}</td><td class="tt">${d(r.w)}</td><td class="g40">${d(r.g40)}</td></tr>`).join('')}</tbody></table>`;
   } else {
     const bl = mode === 'blank';
-    tb = `<table class="tx"><thead><tr><th>م</th><th>الرقم الأكاديمي</th><th>اسم الطالب</th><th>المهمة<br>مجال 1</th><th>المهمة<br>مجال 2</th><th>المهمة<br>مجال 3</th><th>اختبار 1<br><small>من 25</small></th><th>اختبار 2<br><small>من 25</small></th>${bl ? '<th>ملاحظات</th>' : '<th class="g40">أعمال الطالب<br><small>من 40</small></th>'}</tr></thead><tbody>${rows.map((r) => `<tr><td>${r.i + 1}</td><td>${esc(r.s.id || '')}</td><td class="n">${esc(r.s.name)}</td>${['t1', 't2', 't3', 'x1', 'x2'].map((f) => `<td class="e">${bl ? '' : d(r.v[f])}</td>`).join('')}${bl ? '<td class="nt"></td>' : `<td class="g40">${d(r.g40)}</td>`}</tr>`).join('')}</tbody></table>`;
+    tb = `<table class="tx"><thead><tr><th>م</th><th>الرقم الأكاديمي</th><th>اسم الطالب</th><th>المهمة<br><small>من 12</small></th><th>الوقفة الأولى<br><small>اختبار 1 · من 25</small></th><th>الوقفة الثانية<br><small>اختبار 2 · من 25</small></th><th class="g40">أعمال الطالب<br><small>من 40</small></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r.i + 1}</td><td>${esc(r.s.id || '')}</td><td class="n">${esc(r.s.name)}</td><td class="e">${bl ? '' : d(r.t12)}</td><td class="e">${bl ? '' : d(r.v.x1)}</td><td class="e">${bl ? '' : d(r.v.x2)}</td><td class="g40">${bl ? '' : d(r.g40)}</td></tr>`).join('')}</tbody></table>`;
   }
   const gp = $('gPrint');
   gp.className = mode === 'full' ? 'land' : 'port';
@@ -1460,6 +1469,18 @@ $('oBody').addEventListener('click', async (e) => {
   const cp = e.target.closest('[data-gc]');
   if (cp) { const t = gradeCopy(c, cp.dataset.gc); try { await navigator.clipboard.writeText(t); showToast('تم النسخ ✓', 'الصقه في أول خانة من المجموعة في كشف الوزارة', 'g', false); } catch (x) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('تم النسخ ✓', '', 'g', false); } catch (y) {} ta.remove(); } return; }
   const pb = e.target.closest('[data-gp]'); if (pb) gradePrint(c, pb.dataset.gp);
+  const fb = e.target.closest('[data-gfill]');
+  if (fb) {
+    // يعبّي الخانات الفاضية بس بـ 4، وأي درجة مكتوبة من قبل ما تتغيّر
+    const g = fb.dataset.gfill, fs = g === 'f' ? ['f1', 'f2', 'f3'] : ['t1', 't2', 't3'], nm = g === 'f' ? 'ملف الأعمال' : 'المهمة';
+    let n = 0;
+    c.students.forEach((s) => { const v = gradeVals(s, c.name); fs.forEach((f) => { if (v[f] === undefined) n++; }); });
+    if (!n) { showToast('ما فيه خانات فاضية', 'كل بنود ' + nm + ' معبّاة', 'g', false); return; }
+    if (!confirm('بعبّي ' + n + ' خانة فاضية في «' + nm + '» بالدرجة 4 لكل طلاب ' + c.name + '.\nالدرجات اللي كاتبها من قبل ما تتغيّر، وبعدها تقدر تنزّل درجة أي طالب بيدك.\n\nنكمل؟')) return;
+    c.students.forEach((s) => { const v = gradeVals(s, c.name); fs.forEach((f) => { if (v[f] === undefined) { const k = stuKey(c.name, s) + '|' + f; gq[k] = { k, cls: c.name, id: s.id || '', name: s.name, field: f, val: 4 }; } }); });
+    save('bt.gq', gq); renderObs(); renderSync(); sync();
+    showToast('تم ✓', 'تعبّت ' + n + ' خانة في ' + nm, 'g', false);
+  }
 });
 $('oBody').addEventListener('change', (e) => {
   const t = e.target.closest('input[data-gf]'); if (!t) return;
