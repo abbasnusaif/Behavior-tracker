@@ -442,7 +442,7 @@ body.cmp #vRnd{gap:8px}
 
   <section id="vSet" class="set" hidden aria-label="الإعدادات">
     <div class="card">
-      <div class="hint" style="text-align:center">نسخة التطبيق 35 · <span id="codeVer">كود الشيت: —</span></div>
+      <div class="hint" style="text-align:center">نسخة التطبيق 36 · <span id="codeVer">كود الشيت: —</span></div>
       <div class="was" id="codeWarn" hidden></div>
       <button class="btn g" type="button" id="goSch" style="margin-bottom:8px">جدولي وأوقات الحصص</button>
       <h2>الاتصال بملف Google Sheets</h2>
@@ -1296,6 +1296,10 @@ function obsFor(c, w, wqx) {
   const rs = allRecords().filter((r) => inW(r) && (r.cls === c.name || ks.has(keyOf(r))));
   const ar = allAttendance().filter((r) => inW(r) && (r.cls === c.name || ks.has(r.id || (r.cls + '|' + r.name))));
   const sessC = new Set(ar.filter((r) => r.cls === c.name).map((r) => r.key)).size;
+  // أول حضور مسجّل لكل طالب، عشان نعرف اللي التحق بعد ما انتهت الوقفة
+  const firstA = {};
+  allAttendance().forEach((r) => { const q = r.id || (r.cls + '|' + r.name); if (!firstA[q] || r.date < firstA[q]) firstA[q] = r.date; });
+  const ended = wq.to < today();
   return c.students.map((s, i) => {
     const k = stuKey(c.name, s);
     const mine = rs.filter((r) => keyOf(r) === k);
@@ -1304,6 +1308,8 @@ function obsFor(c, w, wqx) {
     const sess = moved ? new Set(myA.map((r) => r.key)).size : sessC;
     const ab = myA.filter((r) => r.status === 'غائب').length;
     const abAlert = sess > 0 && ab / sess >= ABS_ALERT;
+    // ما كان في الصف طول الوقفة: درجته كاملة 4 و4 (وتقدر تعدّلها بيدك)
+    const late = ended && !mine.length && !myA.length && (firstA[k] ? firstA[k] > wq.to : sessC > 0);
     const doms = DOMS.map((d) => {
       const all = mine.filter((r) => domOf(r, bm) === d);
       const rr = all.filter((r) => RL.has(r.beh)), list = full ? all.filter((r) => !RL.has(r.beh)) : all;
@@ -1315,11 +1321,12 @@ function obsFor(c, w, wqx) {
         auto = rate >= 85 ? 4 : rate >= 60 ? 3 : rate >= 35 ? 2 : 1;
         if (net >= 4) auto = Math.min(4, auto + 1); else if (net <= -4) auto = Math.max(1, auto - 1);
       }
+      if (late) auto = 4;
       const okey = w + '|' + k + '|' + d;
       const val = ov[okey] || auto;
       return { d, net, rate, rounds: rr.length, n: all.length, auto, val, over: !!ov[okey], okey };
     });
-    return { s, no: i + 1, k, n: mine.length, doms, ab, sess, abAlert, full };
+    return { s, no: i + 1, k, n: mine.length, doms, ab, sess, abAlert, full, late };
   });
 }
 function renderObs() {
@@ -1336,7 +1343,7 @@ function renderObs() {
   if (rows && ui.op !== 'detail') return renderPulse(c, w, rows);
   const modeHint = `<div class="hint" style="margin-bottom:8px">نظام التقييم في هذا الصف: <b>${c.mode === 'كامل' ? 'كامل' : 'مبسّط'}</b> · ${c.mode === 'كامل' ? 'السلوك يبدأ من 4، والأكاديمي من نسبة التسليم في الجولات' : 'الطالب يبدأ بـ 4 في السلوك والأكاديمي، والسلبي ينقص والإيجابي يعوّض'} (تغيّره من ورقة «الصفوف»)</div>`;
   if (!rows) { $('oBody').innerHTML = `<div class="empty"><b>حدّد تواريخ وقفة ${w}</b>من فوق، عشان أحسب التقدير من التسجيلات اللي بين التاريخين.</div>`; return; }
-  $('oBody').innerHTML = opSwitch('detail') + modeHint + rows.map((r) => `<div class="orow" id="or-${r.no}"><b>${r.no}</b><div class="nm">${esc(r.s.name)}<small>${r.n ? cnt(r.n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل') + ' في الوقفة' : ''}${r.sess ? ` · <span class="${r.abAlert ? 'warn' : ''}">${r.abAlert ? '⚠️ غياب متكرر: ' : ''}غاب ${r.ab} من ${r.sess} ${r.sess >= 3 && r.sess <= 10 ? 'حصص' : 'حصة'}</span>` : ''}${r.full && r.doms[1].rate !== null && r.doms[1].rounds < 3 ? ' <span class="warn">جولات قليلة</span>' : ''}</small></div>
+  $('oBody').innerHTML = opSwitch('detail') + modeHint + rows.map((r) => `<div class="orow" id="or-${r.no}"><b>${r.no}</b><div class="nm">${esc(r.s.name)}<small>${r.late ? 'التحق بعد هالوقفة: درجة كاملة' : ''}${r.n ? cnt(r.n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل') + ' في الوقفة' : ''}${r.sess ? ` · <span class="${r.abAlert ? 'warn' : ''}">${r.abAlert ? '⚠️ غياب متكرر: ' : ''}غاب ${r.ab} من ${r.sess} ${r.sess >= 3 && r.sess <= 10 ? 'حصص' : 'حصة'}</span>` : ''}${r.full && r.doms[1].rate !== null && r.doms[1].rounds < 3 ? ' <span class="warn">جولات قليلة</span>' : ''}</small></div>
     <div class="doms">${r.doms.map((d) => `<label class="dm s${d.val}${d.over ? ' ov' : ''}"><span>${d.d}<em style="font-style:normal">${d.rate !== null ? `تسليم ${d.rate}% · ` : ''}صافي <bdi dir="ltr">${d.net > 0 ? '+' + d.net : d.net < 0 ? '−' + Math.abs(d.net) : 0}</bdi></em></span>
       <select data-ok="${esc(d.okey)}" data-k="${esc(r.k)}" data-d="${d.d}" data-w="${w}" aria-label="${esc(r.s.name)}: ${d.d}">
         <option value=""${d.over ? '' : ' selected'}>مقترح: ${LV[d.auto]} (${d.auto})</option>
@@ -1581,7 +1588,7 @@ function domainCards(c, s, isMv) {
     const chips = di === 1 && x && x.rounds ? [[sgn(net), 'الصافي', net >= 0 ? 'g' : 'o'], [x.rate + '%', 'سلّم في الوقت', 'b'], [x.rounds, 'جولات', '']] : [[sgn(net), 'الصافي', net >= 0 ? 'g' : 'o'], [pos, 'إيجابي', 'g'], [neg, 'سلبي', 'o']];
     const pv = prev ? prev.doms[di].val : null, nv = nxt ? nxt.doms[di].val : null;
     const dot = (val) => `<span class="gd q${val}">${val}</span>`;
-    const cmp = prev ? `<span>الوقفة 1</span>${dot(pv)}<i class="ar ${v > pv ? 'up' : v < pv ? 'dn' : ''}">${v > pv ? '←' : v < pv ? '←' : '—'}</i>${dot(v)}<span>الوقفة 2</span><b class="${v > pv ? 'up' : v < pv ? 'dn' : ''}">${v > pv ? 'تحسّن' : v < pv ? 'تراجع' : 'ثابت'}</b>`
+    const cmp = prev && prev.late ? '<span>التحق بالصف بعد الوقفة الأولى</span>' : prev ? `<span>الوقفة 1</span>${dot(pv)}<i class="ar ${v > pv ? 'up' : v < pv ? 'dn' : ''}">${v > pv ? '←' : v < pv ? '←' : '—'}</i>${dot(v)}<span>الوقفة 2</span><b class="${v > pv ? 'up' : v < pv ? 'dn' : ''}">${v > pv ? 'تحسّن' : v < pv ? 'تراجع' : 'ثابت'}</b>`
       : wc === 1 ? '<span>الوقفة 2 للحين ما بدأت</span>' : '<span>حدد تواريخ الوقفات في «الملاحظة المنظمة» عشان تطلع الدرجة لكل وقفة</span>';
     return `<div class="dcard"><div class="dh"><b>${di ? 'الأداء الأكاديمي' : 'سلوك الطالب'}</b><span>${label}</span></div>${gauge(v, d)}
       <div class="dch">${chips.map(([n, t, cl]) => `<div><b class="${cl}">${n}</b><span>${t}</span></div>`).join('')}</div>
